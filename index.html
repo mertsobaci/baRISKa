@@ -23,7 +23,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 button:disabled{opacity:.4;cursor:not-allowed}
 .go{background:var(--acc);border-color:var(--acc);color:#FFFBF4;font-weight:800;font-family:Fredoka,sans-serif;font-size:18px;padding:10px 22px}
 input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -99,7 +99,6 @@ main{max-width:1160px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,14px)}
 .h-cl{position:absolute;border-radius:999px;background:#FFFFFF;opacity:.85;animation:h-drift 18s linear infinite;z-index:0}
 .h-cl:before{content:"";position:absolute;left:22%;top:-45%;width:46%;height:110%;border-radius:50%;background:#FFFFFF}
 
-@media (prefers-reduced-motion:reduce){.homebox *{animation:none!important}}
 
 body.homeview header{display:none}
 #app>*{animation:enter .28s ease both}
@@ -131,7 +130,6 @@ body.homeview header{display:none}
 .peek{animation:peek 5s ease-in-out infinite;transform-origin:50% 100%}.blink{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}
 .bob{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}.bob2{animation:bob 2.6s ease-in-out 1.3s infinite;transform-origin:50% 100%}
 .steam{animation:steam 2.4s ease-in-out infinite}.steam2{animation:steam 2.4s ease-in-out 1.2s infinite}
-@media (prefers-reduced-motion:reduce){.peek,.blink,.bob,.bob2,.steam,.steam2,#app>*{animation:none}}
 
 /* hazırlama ekranı: tüm ekran */
 body.fit{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
@@ -231,7 +229,7 @@ const GN=['Hatalı','İdare eder','İyi','Mükemmel'];
 
 /* ================= ses ================= */
 let AC=null,hum=null,S=null,CT=null;
-const G={names:['Ayşe','Mert','Deniz','Can'],rounds:3,memo:10,make:60,budget:true,bonus:true,book:true,sound:true};
+const G={names:['Ayşe','Mert','Deniz','Can'],rounds:3,memo:10,make:60,budget:true,bonus:true,book:true,sound:true,anim:true};
 function ac(){if(!G.sound)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!SFXL){SFXL=true;loadSfx()}}catch(e){}return AC}
 /* ---- kendi ses dosyaların: oyunun yanındaki sounds/ klasörü; yoksa yerleşik ses ---- */
 const SFX={},SFX_FILES=['sut','sos','espresso','buz','pompa','dondurma','mikser','shaker','damga','pop','tik','kendi'];let SFXL=false;
@@ -548,10 +546,11 @@ function san(a){if(!Array.isArray(a)||a.length!==22||!okNum(a[0],0,REC.length-1)
 const cleanName=x=>String(x==null?'':x).replace(/[\u0000-\u001f]/g,'').trim().slice(0,14)||'Oyuncu';
 function readSettings(){const v=(id,a,b,d)=>{const e=$(id);if(!e)return d;const x=parseInt(e.value);return isNaN(x)?d:Math.max(a,Math.min(b,x))},c=(id,d)=>{const e=$(id);return e?e.checked:d};
   G.rounds=v('o-r',1,10,G.rounds);G.memo=v('o-m',3,30,G.memo);G.make=v('o-k',20,180,G.make);
-  G.book=c('o-t',G.book);G.budget=c('o-b',G.budget);G.bonus=c('o-s',G.bonus);G.sound=c('o-a',G.sound);
+  G.book=c('o-t',G.book);G.budget=c('o-b',G.budget);G.bonus=c('o-s',G.bonus);G.sound=c('o-a',G.sound);G.anim=c('o-n',G.anim);applyAnim();
   G.names=G.names.map((n,i)=>n.trim()||'Oyuncu '+(i+1));saveG()}
-function saveG(){try{localStorage.setItem('bariska.g',JSON.stringify({rounds:G.rounds,memo:G.memo,make:G.make,book:G.book,budget:G.budget,bonus:G.bonus,sound:G.sound,names:G.names,name:ON&&ON.name}))}catch(e){}}
-function loadG(){try{const o=JSON.parse(localStorage.getItem('bariska.g')||'null');if(!o)return;for(const k of ['rounds','memo','make','book','budget','bonus','sound'])if(o[k]!=null)G[k]=o[k];if(Array.isArray(o.names)&&o.names.length>=2)G.names=o.names.slice(0,6).map(String);if(o.name&&ON)ON.name=String(o.name).slice(0,14)}catch(e){}}
+function saveG(){try{localStorage.setItem('bariska.g',JSON.stringify({rounds:G.rounds,memo:G.memo,make:G.make,book:G.book,budget:G.budget,bonus:G.bonus,sound:G.sound,anim:G.anim,names:G.names,name:ON&&ON.name}))}catch(e){}}
+function loadG(){try{const o=JSON.parse(localStorage.getItem('bariska.g')||'null');if(!o)return;for(const k of ['rounds','memo','make','book','budget','bonus','sound','anim'])if(o[k]!=null)G[k]=o[k];if(Array.isArray(o.names)&&o.names.length>=2)G.names=o.names.slice(0,6).map(String);if(o.name&&ON)ON.name=String(o.name).slice(0,14)}catch(e){}}
+function applyAnim(){document.body.classList.toggle('calm',G.anim===false)}
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 const ICO={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',bag:'<path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9a4 4 0 0 1 8 0"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',back:'<path d="M15 5l-7 7 7 7"/>'};
 const ico=(k,n=20)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
@@ -670,12 +669,12 @@ function joinScreen(pref){
 function settingsScreen(){
   stop();hud.textContent='Ayarlar';
   app.innerHTML=`<div class="scr">${scrHead('AYARLAR')}
-  <div class="card"><label class="check"><input type="checkbox" id="o-a" ${G.sound?'checked':''}>Ses efektleri</label></div>
+  <div class="card"><label class="check"><input type="checkbox" id="o-a" ${G.sound?'checked':''}>Ses efektleri</label><label class="check"><input type="checkbox" id="o-n" ${G.anim!==false?'checked':''}>Animasyonlar</label></div>
   <details class="rules" open><summary>Nasıl oynanır?</summary>
   <p>Her tur herkes menüden bir kahve ya da milkshake seçip istediği kadar değiştirir. Siparişler karıştırılıp dağıtılır, kendi yazdığın da sana gelebilir. Sonra herkes eline gelen siparişi tezgâhta hazırlar.</p>
   <p><b>Zorluk</b> = içeceğin taban seviyesi (1–3) + değişiklik sayısı. <b>Puan</b> = zorluk × çarpan: Mükemmel (%95+) ×1.5 · İyi (%80+) ×1 · İdare eder (%60+) ×0.5 · Hatalı 0.</p></details>
   <details class="rules"><summary>Menü ve tarifler</summary><table><thead><tr><th>İçecek</th><th>Tarif</th><th>Bardak · buz · yöntem · süs</th></tr></thead><tbody>${REC.map(r=>`<tr><td><b>${r.name}</b></td><td>${r.amt.map((v,i)=>v?ING[i][0]+' '+v+' '+unit(i):'').filter(Boolean).join(', ')}</td><td>${CUPS[r.cup].n} · ${ICE[r.ice]} · ${METH[r.meth]}${r.gar.some(Boolean)?' · '+GAR.filter((_,i)=>r.gar[i]).join(', '):''}</td></tr>`).join('')}</tbody></table></details></div>`;
-  $('o-a').onchange=()=>{readSettings();if(G.sound)snd('pop')};$('bk').onclick=setup;
+  $('o-a').onchange=()=>{readSettings();if(G.sound)snd('pop')};$('o-n').onchange=()=>readSettings();$('bk').onclick=setup;
 }
 function handoff(name,what,next){
   stop();app.innerHTML=`<div class="card" style="text-align:center;padding-block:clamp(40px,8vw,90px)"><p class="sub" style="margin-inline:auto">${esc(what)}</p><h2 class="title">Cihazı <span style="color:var(--acc)">${esc(name)}</span> alsın</h2><p class="sub" style="margin-inline:auto">Diğerleri ekrana bakmasın.</p><button class="go" id="ok">Hazırım</button></div>`;
@@ -868,7 +867,7 @@ function onlineResults(S2){stop();const res=Array.isArray(S2.res)?S2.res:[];
   if(HS)$('hnx').onclick=hostNext;const toLobby=()=>{if(HS){HS.ph='lobby';hostEmit();HS=null;clearInterval(htimer)}ON.last='';ON.active=true;lobby()};
   if(HS&&!S2.fin)sure($('lb'),toLobby,'Herkes lobiye döner. Emin misin?');else $('lb').onclick=toLobby}
 
-loadG();setup();
+loadG();applyAnim();setup();
 {const m=/^#([A-Za-z]{5})$/.exec(location.hash);if(m)onlineMenu(m[1].toUpperCase());else if(/^#(test|deneme)$/i.test(location.hash))testMode()}
 }
 </script>
