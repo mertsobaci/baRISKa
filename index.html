@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Bariska</title>
+<meta name="description" content="Bariska: sipariş ver, ama dikkat, sana dönebilir. Arkadaşlarla oynanan kahve parti oyunu prototipi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sıcak kafe, oyunbaz, biraz kumar gerginliği
+   IDEA: kahve barı tezgâhı; adisyon fişi, elle dökülen içecekler
+   PICTURE: düz vektör tezgâh ve dolan bardak
+   COLOUR and TYPE: espresso zemin, köpük beyazı, mandalina vurgu; Fredoka + Nunito
+   LAYOUT: ince başlık, ekranlar ortada; hazırlarken tezgâh tüm ekranı doldurur */
+:root{color-scheme:light dark;--bg:light-dark(#f4ebe1,#1f130e);--panel:light-dark(#fffaf4,#2e1d15);--ink:light-dark(#2a1810,#f6ede4);--mute:light-dark(#7a5d4b,#c3a894);--acc:#ff7a2f;--acc2:light-dark(#8a4b2a,#e0b48c);--line:light-dark(#e3d3c2,#4a3226);--bad:#e0464b;--good:#2f9e6e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:44px;padding:8px 14px;color:inherit;background:var(--panel);border:1.5px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.go{background:var(--acc);border-color:var(--acc);color:#1f130e;font-weight:800;font-family:Fredoka,sans-serif;font-size:18px;padding:10px 22px}
+input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1.5px solid var(--line)}
+header h1{font-size:28px;letter-spacing:.01em}header h1 span{color:var(--acc)}
+.chip{font-size:14px;color:var(--mute);font-weight:600}
+main{max-width:1160px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,14px)}
+.stage{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.cupbox{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:10px;position:sticky;top:12px}
+@media(max-width:760px){.cupbox{position:static;display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px}}
+.cupbox svg{display:block;width:100%;height:auto;max-height:260px}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-weight:800}
+.meta b{font-family:Fredoka,sans-serif;font-size:22px;color:var(--acc)}
+.title{font-size:clamp(28px,4vw,44px);margin-bottom:6px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.row{margin-bottom:14px}.lab{display:block;font-weight:800;font-size:14px;color:var(--mute);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.step{display:inline-flex;align-items:center;gap:4px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:3px}
+.step button{border:0;min-width:38px;min-height:38px;font-size:20px;font-weight:800;background:transparent;padding:0}
+.step span{min-width:20px;text-align:center;font-weight:800;font-family:Fredoka,sans-serif;font-size:18px}
+.ing{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.ing>div{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 4px 4px 10px;border-radius:12px;border:1.5px solid transparent}
+.ing>div.on{border-color:var(--line);background:var(--panel)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1px solid rgba(0,0,0,.2);vertical-align:-1px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px)}
+.ticket{background:#fffdf8;color:#2a1810;border-radius:6px;padding:12px 16px;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.18);border-top:7px dashed var(--acc)}
+.timer{font-family:Fredoka,sans-serif;font-size:clamp(36px,6vw,56px);color:var(--acc);line-height:1}
+.timer.low,.time.low{color:var(--bad);animation:beat .5s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.12)}}
+.pl{display:grid;gap:8px;margin-bottom:16px}.pl div{display:flex;gap:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:14px 0 22px}
+.opts label{font-weight:700}
+.check{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.warn{color:var(--bad);font-weight:800}
+</style>
+<header><h1 aria-label="Bariska">ba<span>RISK</span>a</h1><div class="chip" id="hud">Prototip</div></header>
+<main id="app"></main>
+<div id="ov"></div>
+<style>
+/* hazırlama ekranı: tüm ekran */
+body.fit{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.fit main{flex:1;min-height:0;width:100%;max-width:980px;padding:6px 8px;display:flex;flex-direction:column}
+@media(max-width:760px){body.fit header{display:none}}
+.ctr{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+.ctr .stagebox{flex:1;min-height:0;position:relative;background:var(--panel);border:1.5px solid var(--line);border-radius:14px}
+.ctr #sc{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);touch-action:none;-webkit-user-select:none;user-select:none}
+.ctr .bar{display:flex;gap:6px;align-items:center}.ctr .bar .go{flex:1;font-size:17px;padding:6px 10px}
+.time{font-family:Fredoka,sans-serif;font-size:24px;color:var(--acc);min-width:62px;text-align:right}
+.ctk{padding:6px 10px;border-top-width:5px;display:flex;flex-wrap:wrap;gap:3px 4px;align-items:center}
+.ctk h2{font-size:18px;margin:0 6px 0 0}.ctk ul{display:contents}.ctk li{list-style:none;font-size:12.5px;background:#f4ebe1;border-radius:8px;padding:1px 7px}
+.ctr.memo .stagebox,.ctr.memo .bar{visibility:hidden}
+.ctr.memo .ctk{position:fixed;left:12px;right:12px;top:12px;bottom:12px;z-index:40;flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:12px;padding:24px 18px;text-align:center;overflow:auto}
+.ctr.memo .ctk h2{font-size:clamp(28px,8vw,40px);margin:0}
+.ctr.memo .ctk ul{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%;max-width:420px;margin:0;padding:0}
+.ctr.memo .ctk li{font-size:clamp(17px,5vw,22px);padding:9px 14px}
+.ctr.memo .ctk .memo{font-size:20px}
+.ctr.memo .ctk .own{font-size:18px}
+.warnb{background:#c9442f!important;color:#fff!important}
+.back{padding:7px 12px;font-size:14px}
+.ctk li.std{background:#efe6da;color:#8a7262}.ctk .memo{font-size:12.5px;color:#c9442f;font-weight:800}
+.ctk .own{display:inline-block;background:var(--acc);color:#1f130e;font-family:Fredoka,sans-serif;font-size:14px;padding:2px 10px;border-radius:99px;animation:own .5s cubic-bezier(.3,1.8,.5,1) both,wob .35s .55s 3}
+@keyframes own{from{transform:scale(0)}}@keyframes wob{25%{translate:-6px}75%{translate:6px}}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin:10px 0}.cmp>div{background:var(--bg);border-radius:16px;padding:8px}.cmp svg{display:block;width:100%;height:auto;max-height:190px}.cmp b{font-family:Fredoka,sans-serif;font-size:17px}
+.dh{font-size:18px;margin:12px 0 6px}.diffs{list-style:none;margin:0;padding:0;display:grid;gap:6px}.diffs li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px;align-items:baseline;padding:7px 10px;border-radius:10px;background:var(--bg);font-size:15px;text-align:left}
+.cmp svg{max-height:210px}
+.cmpb{min-height:34px;padding:2px 10px;font-size:13px;font-weight:800;margin-top:4px}
+#ov:empty{display:none}
+#ov{position:fixed;inset:0;background:rgba(20,10,5,.55);display:grid;place-items:center;padding:16px;z-index:5}
+#ov .card{max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.meter{height:24px;border-radius:12px;background:var(--line);position:relative;overflow:hidden;margin:10px 0}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);width:0}
+.meter b{position:absolute;top:0;bottom:0;left:55%;width:30%;border:3px solid var(--good);border-radius:10px}
+.shk{touch-action:none;height:260px;display:grid;place-items:center;background:var(--bg);border-radius:16px;overflow:hidden}
+.shk svg{width:100px;pointer-events:none;transition:transform .08s}
+/* dağıtım ve sonuç */
+.deal{position:relative;height:300px;overflow:hidden;border-radius:18px;background:var(--bg)}
+.deal .tk{position:absolute;left:50%;top:40px;width:56px;height:74px;margin-left:-28px;background:#fffdf8;border-radius:5px;border-top:6px dashed var(--acc);box-shadow:0 6px 16px rgba(0,0,0,.3);transition:transform .9s cubic-bezier(.5,0,.25,1)}
+.deal .tk::after{content:"";position:absolute;left:10px;right:14px;top:14px;height:18px;background:repeating-linear-gradient(#bbb 0 3px,transparent 3px 8px)}
+.deal .sh{animation:shuf .45s ease-in-out 2}@keyframes shuf{25%{transform:translateX(-34px) rotate(-12deg)}75%{transform:translateX(34px) rotate(12deg)}}
+.seats{position:absolute;left:8px;right:8px;bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-around;gap:6px}
+.seats span{background:var(--panel);border:1.5px solid var(--line);border-radius:99px;padding:6px 12px;font-weight:800;white-space:nowrap;font-size:14px}
+table{width:100%;border-collapse:collapse;margin:10px 0 20px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1.5px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--acc);color:#1f130e;white-space:nowrap}
+.g0{color:var(--bad)}.g3{color:var(--good)}.ok{color:var(--good);font-weight:800}.no{color:var(--bad);font-weight:800}
+.rowin{animation:rowin .45s ease-out both}@keyframes rowin{from{opacity:0;transform:translateY(14px)}}
+.stamp{display:inline-block;position:relative;animation:stamp .4s cubic-bezier(.2,1.6,.4,1) both}@keyframes stamp{from{transform:scale(3) rotate(-25deg);opacity:0}to{transform:rotate(-6deg)}}
+.stamp i{position:absolute;left:50%;top:50%;width:6px;height:10px;border-radius:1px;opacity:0;animation:cf 1.1s ease-out both;animation-delay:inherit}
+@keyframes cf{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(220deg)}}
+.board{display:grid;gap:8px}
+.board div{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:800}
+.board .w{height:12px;border-radius:9px;background:var(--acc);transition:width 1.2s cubic-bezier(.3,1.2,.5,1)}
+.rules{margin-top:22px;color:var(--mute);font-size:15px}
+.rules summary{cursor:pointer;font-weight:800;color:var(--ink);min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const later=(f,ms)=>setTimeout(f,ms);
+const fmt=v=>(Math.round(v*10)/10).toString().replace('.',',');
+
+/* ================= veri ================= */
+const ING=[['Espresso','#3b1f12'],['Süt','#f5ecdf'],['Yulaf sütü','#e6d2ae'],['Süt köpüğü','#fffaf0'],['Vanilya şurubu','#f2d98a'],['Karamel şurubu','#c9772f'],['Fındık şurubu','#9a6a3e'],['Çikolata sosu','#4a2a1a'],['Vanilyalı dondurma','#f8f0d8'],['Çikolatalı dondurma','#6b3e26'],['Çilekli dondurma','#f4a6b8'],['Muz','#f3e08a'],['Çilek püresi','#d8344f']];
+const PUMP=[4,5,6],COUNT=[8,9,10,11],LIQ=[0,1,2,3,7,8,9,10,11,12],POUR=[0,8,9,10,11,7,12,1,2];
+const CUPS=[{n:'Fincan',top:300,bot:398,mw:96,bw:72,cap:6},{n:'Latte bardağı',top:250,bot:398,mw:76,bw:62,cap:8},{n:'Karton bardak',top:262,bot:398,mw:96,bw:70,cap:8},{n:'Milkshake bardağı',top:240,bot:398,mw:104,bw:62,cap:8}];
+const ICE=['Buzsuz','Küp buz'],METH=['Çalkala','Karıştır','Bardakta','Mikserle'],GAR=['Krem şanti','Tarçın','Kakao','Karamel sos','Kiraz'];
+const mk=(name,lvl,m,cup,ice,meth,g,st='k')=>({name,lvl,st,amt:ING.map(x=>m[x[0]]||0),cup,ice,meth,gar:GAR.map(x=>g.includes(x)?1:0)});
+const REC=[mk('Espresso',1,{'Espresso':2},0,0,2,[]),mk('Latte',1,{'Espresso':1,'Süt':3,'Süt köpüğü':1},1,0,2,[]),
+ mk('Cappuccino',2,{'Espresso':2,'Süt':2,'Süt köpüğü':2},0,0,2,['Kakao']),mk('Mocha',2,{'Espresso':2,'Süt':2,'Çikolata sosu':1},0,0,2,['Krem şanti','Kakao']),
+ mk('Karamel Macchiato',2,{'Espresso':2,'Süt':3,'Karamel şurubu':1,'Süt köpüğü':1},1,0,2,['Karamel sos']),
+ mk('Buzlu Fındıklı Latte',2,{'Espresso':2,'Yulaf sütü':3,'Fındık şurubu':2},2,1,1,[]),mk('Shaken Espresso',2,{'Espresso':3,'Vanilya şurubu':1,'Yulaf sütü':2},1,1,0,[]),
+ mk('Çikolatalı Milkshake',2,{'Çikolatalı dondurma':3,'Süt':2,'Çikolata sosu':1},3,0,3,['Krem şanti','Kakao'],'s'),
+ mk('Çilekli Milkshake',2,{'Çilekli dondurma':3,'Süt':2,'Çilek püresi':1},3,0,3,['Krem şanti','Kiraz'],'s'),
+ mk('Muzlu Karamel Shake',3,{'Vanilyalı dondurma':3,'Muz':2,'Karamel şurubu':1,'Süt':2},3,0,3,['Krem şanti','Karamel sos'],'s')];
+const STN={k:{liq:[0,1,2,3,7],cups:[0,1,2],gar:[0,1,2,3],meth:[0,1,2]},s:{liq:[8,9,10,11,1,12,7],cups:[3,1,2],gar:[0,2,3,4],meth:[3,1,2]}};
+const BAND={0:[55,85],3:[50,69]};
+const stOf=o=>REC[o.base].st;
+const RATE={0:.6,1:1.3,2:1.3,3:1.0,7:.7,12:.8};
+const fromRec=i=>({base:i,amt:[...REC[i].amt],cup:REC[i].cup,ice:REC[i].ice,meth:REC[i].meth,gar:[...REC[i].gar]});
+const vol=o=>LIQ.reduce((x,i)=>x+o.amt[i],0);
+const errsO=(a,b)=>sum(a.amt.map((v,i)=>Math.abs(v-b.amt[i])))+(a.cup!==b.cup)+(a.ice!==b.ice)+(a.meth!==b.meth)+sum(a.gar.map((v,i)=>v!==b.gar[i]?1:0));
+const mods=o=>errsO(REC[o.base],o),diff=o=>REC[o.base].lvl+mods(o);
+const unit=i=>PUMP.includes(i)?'pompa':i===11?'porsiyon':COUNT.includes(i)?'top':'ölçü';
+const exact=i=>PUMP.includes(i)||COUNT.includes(i);
+function ticketList(o){const li=[];o.amt.forEach((v,i)=>{if(v)li.push(`${ING[i][0]} ${v} ${unit(i)}`)});li.push(CUPS[o.cup].n,ICE[o.ice],METH[o.meth]);o.gar.forEach((v,i)=>{if(v)li.push(GAR[i])});return li}
+const grade=a=>a>=.95?[3,'Mükemmel',1.5]:a>=.8?[2,'İyi',1]:a>=.6?[1,'İdare eder',.5]:[0,'Hatalı',0];
+const GN=['Hatalı','İdare eder','İyi','Mükemmel'];
+
+/* ================= ses ================= */
+let AC=null,hum=null,S=null,CT=null;
+const G={names:['Ayşe','Mert','Deniz','Can'],rounds:3,memo:10,make:60,budget:true,bonus:true,book:true,sound:true};
+function ac(){if(!G.sound)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!SFXL){SFXL=true;loadSfx()}}catch(e){}return AC}
+/* ---- kendi ses dosyaların: oyunun yanındaki sounds/ klasörü; yoksa yerleşik ses ---- */
+const SFX={},SFX_FILES=['sut','sos','espresso','buz','pompa','dondurma','mikser','shaker','damga','pop','tik','kendi'];let SFXL=false;
+async function loadSfx(){const a=AC;for(const n of SFX_FILES){for(const ext of ['mp3','wav','ogg']){try{const r=await fetch(`sounds/${n}.${ext}`);if(!r.ok)continue;SFX[n]=await a.decodeAudioData(await r.arrayBuffer());break}catch(e){}}}}
+function playSample(n,loop,rate,vol){const a=AC;if(!a||!SFX[n])return null;try{const s=a.createBufferSource(),g=a.createGain();s.buffer=SFX[n];s.loop=!!loop;s.playbackRate.value=rate||1;g.gain.value=vol==null?.9:vol;s.connect(g);g.connect(a.destination);s.start();return {s,g}}catch(e){return null}}
+const SND_MAP={clink:'buz',fis:'pompa',pop:'pop',stamp:'damga',shake:'shaker',tick:'tik',boom:'kendi',scoop:'dondurma'};
+let PS={k:null,node:null};
+function pourSet(k){const a=k==null?AC:ac();if(k===PS.k){if(PS.node&&S)pourTune();return}
+  if(PS.node){try{const n=PS.node;n.g.gain.setTargetAtTime(0,a.currentTime,.04);n.tm&&clearInterval(n.tm);setTimeout(()=>{try{n.kill()}catch(e){}},250)}catch(e){}}
+  PS={k,node:null,fill:0};if(k==null||!a)return;
+  const smp=k===7&&SFX.sos?'sos':SFX.sut?'sut':null;
+  if(smp){const n=playSample(smp,true,1,.9);if(n){n.kill=()=>n.s.stop();PS.node=n}pourTune();return}
+  try{PS.node=glugPour(a,k);pourTune()}catch(e){}}
+/* "gulu gulu" döküm sesi (ses laboratuvarı C): düzenli gluk + arkasından küçük baloncuklar, bardak doldukça incelir */
+let NBUF=null;
+function glugPour(a,k){if(!NBUF){const len=2*a.sampleRate;NBUF=a.createBuffer(1,len,a.sampleRate);const d=NBUF.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1}
+  const th=k===7?1.35:k===3?.85:1,de=k===7?.75:1,out=a.createGain();out.gain.value=0;out.connect(a.destination);out.gain.setTargetAtTime(.9,a.currentTime,.03);
+  const n=a.createBufferSource();n.buffer=NBUF;n.loop=true;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=.9;const g=a.createGain();g.gain.value=.07;n.connect(bp);bp.connect(g);g.connect(out);n.start();
+  const bub=(t,f,amp,dur,rise)=>{const o=a.createOscillator(),gg=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(1+rise),t+dur);gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(amp,t+.003);gg.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(gg);gg.connect(out);o.start(t);o.stop(t+dur+.02)};
+  let next=a.currentTime;
+  const tm=setInterval(()=>{const now=a.currentTime,fill=Math.min(1,PS.fill||0),cav=(260+fill*1250)/th;bp.frequency.setTargetAtTime(700+fill*1200,now,.1);
+    while(next<now+.1){next+=(.13+Math.random()*.06)/de;if(next<now)continue;
+      bub(next,(150+Math.random()*60)/th,.42,.1,1.1);g.gain.setValueAtTime(.16,next);g.gain.setTargetAtTime(.06,next+.02,.04);
+      for(let i=0;i<3+Math.random()*3;i++)bub(next+.03+Math.random()*.07,cav*(1.2+Math.random()*1.5),.09,.02+Math.random()*.03,.5)}},25);
+  return {g:out,tm,kill(){n.stop();out.disconnect()}}}
+function pourTune(){const n=PS.node;if(!n||!S||!CT)return;const fill=Math.min(1.2,total()/C().cap);PS.fill=fill;
+  if(n.s&&n.s.playbackRate)n.s.playbackRate.setTargetAtTime(.88+fill*.38,AC.currentTime,.08)}
+function snd(type){const a=ac();if(!a)return;if(SND_MAP[type]&&SFX[SND_MAP[type]]){playSample(SND_MAP[type],false,type==='clink'?.9+Math.random()*.25:1);return}if(type==='scoop')type='pop';try{const t=a.currentTime,out=a.destination;
+  if(type==='pour'||type==='shake'||type==='fis'){const len=type==='pour'?.4:type==='fis'?.12:.07,b=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type=type==='pour'?'lowpass':'highpass';f.frequency.value=type==='pour'?700+(S&&CT?Math.min(1,total()/C().cap):.3)*900:type==='fis'?1800:2600;g.gain.value=type==='pour'?.2:.25;s.connect(f);f.connect(g);g.connect(out);s.start();return}
+  const o=a.createOscillator(),g=a.createGain(),low=type==='stamp'||type==='boom';o.type=low?'triangle':'sine';o.frequency.setValueAtTime({clink:2100+Math.random()*500,stamp:150,pop:700,tick:1000,boom:90}[type]||600,t);if(low)o.frequency.exponentialRampToValueAtTime(40,t+.3);
+  g.gain.setValueAtTime(type==='tick'?.12:.25,t);g.gain.exponentialRampToValueAtTime(.001,t+(type==='clink'||type==='tick'?.12:.32));o.connect(g);g.connect(out);o.start(t);o.stop(t+.4)}catch(e){}}
+function humOn(f){const a=ac();if(!a||hum)return;const smp=f?'mikser':'espresso';if(SFX[smp]){const n=playSample(smp,true,1,.9);if(n){hum={o:n.s};return}}try{const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=f||72;g.gain.value=f?.05:.035;o.connect(g);g.connect(a.destination);o.start();hum={o}}catch(e){}}
+function humOff(){if(hum){try{hum.o.stop()}catch(e){}hum=null}}
+
+/* ================= bardak çizimi ================= */
+const fresh=cup=>({cup,amt:ING.map(()=>0),segs:[],ice:0,stir:0,stirred:false,shaken:false,blended:false,lv:null,gar:GAR.map(()=>0),gp:GAR.map(()=>0),spill:false,mixed:false});
+const totalOf=st=>LIQ.reduce((x,i)=>x+st.amt[i],0);
+const total=()=>totalOf(S),C=()=>CUPS[S.cup];
+function addLiquid(i,v){S.amt[i]+=v;if(i===3||PUMP.includes(i))return;const last=S.segs.at(-1);if(last&&last.k===i&&!last.mix)last.a+=v;else S.segs.push({k:i,a:v,c:ING[i][1]});if(total()>C().cap+.3)S.spill=true}
+function mixState(st){st.mixed=true;const tot=sum(st.segs.map(s=>s.a));if(!tot)return;let r=0,g=0,b=0;st.segs.forEach(s=>{r+=parseInt(s.c.slice(1,3),16)*s.a;g+=parseInt(s.c.slice(3,5),16)*s.a;b+=parseInt(s.c.slice(5,7),16)*s.a});
+  const h=v=>Math.round(v/tot).toString(16).padStart(2,'0');st.segs=[{k:-1,a:tot,c:'#'+h(r)+h(g)+h(b),mix:true}]}
+function stateFromOrder(o){const st=fresh(o.cup);st.amt=[...o.amt];POUR.forEach(i=>{if(o.amt[i])st.segs.push({k:i,a:o.amt[i],c:ING[i][1]})});st.ice=o.ice?4:0;st.gar=[...o.gar];if(o.meth!==2)mixState(st);return st}
+function cupPath(c){const cx=200,l=cx-c.mw/2,r=cx+c.mw/2,bl=cx-c.bw/2,br=cx+c.bw/2;return `M${l} ${c.top} L${r} ${c.top} L${br} ${c.bot-10} Q${br-2} ${c.bot} ${br-12} ${c.bot} L${bl+12} ${c.bot} Q${bl+2} ${c.bot} ${bl} ${c.bot-10} Z`}
+function surfaceOf(st){const c=CUPS[st.cup],uh=(c.bot-c.top)/c.cap;return c.bot-Math.min(totalOf(st),c.cap+.4)*uh}
+function cupMarkup(st,clip){
+  const c=CUPS[st.cup],cx=200,uh=(c.bot-c.top)/c.cap,F='font-family="Nunito, sans-serif"';
+  let liq='',y=c.bot;st.segs.forEach(s=>{const h=s.a*uh;y-=h;liq+=`<rect x="100" y="${y.toFixed(1)}" width="200" height="${(h+1).toFixed(1)}" fill="${s.c}"/>`});
+  if(!st.mixed){let k=0;PUMP.forEach(i=>{for(let j=0;j<st.amt[i];j++,k++)liq+=`<circle cx="${(cx-24+(k%7)*8).toFixed(1)}" cy="${(c.bot-7-Math.floor(k/7)*8).toFixed(1)}" r="4.5" fill="${ING[i][1]}" stroke="#2a1810" stroke-opacity=".25"/>`})}
+  if(st.amt[3]>0){const h=st.amt[3]*uh;y-=h;liq+=`<rect x="100" y="${y.toFixed(1)}" width="200" height="${(h+1).toFixed(1)}" fill="#fffaf0"/>`;for(let i=0;i<7;i++)liq+=`<circle cx="${(cx-c.mw/2+8+i*(c.mw-16)/6).toFixed(1)}" cy="${(y+3).toFixed(1)}" r="5" fill="#fffaf0"/>`}
+  const sy=Math.max(y,c.top);
+  for(let i=0;i<Math.min(st.ice,8);i++)liq+=`<rect x="${cx-30+(i%4)*15}" y="${(sy+4+Math.floor(i/4)*14+(i%2)*3).toFixed(1)}" width="16" height="16" rx="3" fill="#fff" fill-opacity=".5" stroke="#fff" stroke-opacity=".9"/>`;
+  let ticks='';for(let k=1;k<=c.cap;k++){const ty=c.bot-k*uh,tx=cx+c.mw/2-(c.mw-c.bw)/2*(ty-c.top)/(c.bot-c.top)-2;ticks+=`<line x1="${(tx-10).toFixed(1)}" x2="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#7a5d4b" stroke-width="1.5" opacity=".55"/><text x="${(tx-13).toFixed(1)}" y="${(ty+3.5).toFixed(1)}" text-anchor="end" font-size="10" ${F} font-weight="800" fill="#7a5d4b" opacity=".6">${k}</text>`}
+  let top='';const ty=Math.max(Math.min(y,c.bot)-2,c.top-2),cr=st.gar[0];
+  if(st.gar[0])top+=`<path d="M${cx-34} ${ty} q34 -44 68 0 z" fill="#fffdf7" stroke="#e9dccb" stroke-width="2"/><path d="M${cx-18} ${ty-10} q18 -20 36 0" fill="none" stroke="#efe3d2" stroke-width="2"/>`;
+  if(st.gar[3]){let d=`M${cx-30} ${ty-(cr?22:2)}`;for(let i=0;i<6;i++)d+=` l10 ${i%2?-8:8}`;top+=`<path d="${d}" fill="none" stroke="#c9772f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`}
+  if(st.gar[1])for(let i=0;i<10;i++)top+=`<circle cx="${cx-28+i*6.5}" cy="${ty-(cr?16:-4)+(i%3)*3}" r="2.2" fill="#a0522d"/>`;
+  if(st.gar[2])for(let i=0;i<10;i++)top+=`<circle cx="${cx-30+i*7}" cy="${ty-(cr?10:-7)+(i%2)*4}" r="2.4" fill="#4a2a1a"/>`;
+  if(st.gar[4])top+=`<path d="M${cx} ${ty-(cr?40:12)} q6 -18 18 -24" fill="none" stroke="#4a7a2a" stroke-width="2.5"/><circle cx="${cx}" cy="${ty-(cr?32:4)}" r="9" fill="#c2142b"/><circle cx="${cx-3}" cy="${ty-(cr?35:7)}" r="2.5" fill="#fff" fill-opacity=".6"/>`;
+  const paper=st.cup===2;
+  const deco=st.cup===0?`<ellipse cx="${cx}" cy="${c.bot+2}" rx="70" ry="9" fill="#fffaf0" stroke="#e3d3c2" stroke-width="2"/><path d="M${cx+c.mw/2-6} ${c.top+16} q30 -2 26 26 q-4 22 -30 22" fill="none" stroke="#fffaf0" stroke-width="9"/><path d="M${cx+c.mw/2-6} ${c.top+16} q30 -2 26 26 q-4 22 -30 22" fill="none" stroke="#e3d3c2" stroke-width="2"/>`:'';
+  let sp='';if(st.spill){const l=cx-c.mw/2,r=cx+c.mw/2,col=st.segs.at(-1)?st.segs.at(-1).c:'#fffaf0';sp=`<path d="M${l+2} ${c.top} q-6 30 -10 ${c.bot-c.top-10} q4 6 14 4" fill="${col}" opacity=".8"/><path d="M${r-2} ${c.top} q6 40 8 ${c.bot-c.top-6}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity=".8"/><ellipse cx="${cx}" cy="${c.bot+6}" rx="${c.mw/2+18}" ry="6" fill="${col}" opacity=".6"/>`}
+  return `<defs><clipPath id="${clip}"><path d="${cupPath(c)}"/></clipPath></defs>${deco}<path d="${cupPath(c)}" fill="${paper?'#f3e9db':'#e9f3f7'}" fill-opacity="${paper?.5:.35}"/><g clip-path="url(#${clip})">${liq}</g>${paper?`<path d="M${cx-c.mw/2+6} ${c.top+40} L${cx+c.mw/2-6} ${c.top+40} L${cx+c.mw/2-14} ${c.top+92} L${cx-c.mw/2+14} ${c.top+92} Z" fill="#b5835a" fill-opacity=".55"/>`:''}<path d="${cupPath(c)}" fill="none" stroke="${paper?'#b5835a':'#9fb7c4'}" stroke-width="3" stroke-linejoin="round"/>${ticks}<path d="M${cx-c.mw/2+10} ${c.top+10} L${cx-c.bw/2+8} ${c.bot-18}" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>${top}${sp}`;
+}
+const previewSVG=o=>`<svg viewBox="80 196 250 232" role="img" aria-label="${esc(REC[o.base].name)} önizleme">${cupMarkup(stateFromOrder(o),'pclip')}</svg>`;
+
+/* ================= sipariş ekranı (seçim) ================= */
+function builderHTML(o){
+  const cap=CUPS[o.cup].cap,N=STN[stOf(o)];
+  const step=(i,max)=>{const v=o.amt[i],up=v<max&&(PUMP.includes(i)||vol(o)+1<=cap);return `<span class="step"><button aria-label="azalt" data-f="amt" data-i="${i}" data-d="-1" ${v<=0?'disabled':''}>−</button><span>${v}</span><button aria-label="artır" data-f="amt" data-i="${i}" data-d="1" ${up?'':'disabled'}>+</button></span>`};
+  const segI=(f,list,names,dis)=>`<div class="seg">${list.map(i=>`<button data-f="${f}" data-v="${i}" aria-pressed="${o[f]===i}" ${dis&&dis(i)?'disabled':''}>${names[i]}</button>`).join('')}</div>`;
+  const row=i=>`<div class="${o.amt[i]?'on':''}"><span><i class="dot" style="background:${ING[i][1]}"></i>${ING[i][0]} <span class="chip">${unit(i)}</span></span>${step(i,PUMP.includes(i)?3:4)}</div>`;
+  return `<div class="row"><span class="lab">Menüden seç, sonra istediğin gibi değiştir</span><div class="seg">${REC.map((r,i)=>`<button data-f="base" data-v="${i}" aria-pressed="${o.base===i}">${r.name}</button>`).join('')}</div></div>
+  <div class="row"><span class="lab">Malzemeler · bardakta ${vol(o)} / ${cap} ölçü</span><div class="ing">${N.liq.map(row).join('')}</div></div>
+  <div class="row"><span class="lab">Şurup</span><div class="ing">${PUMP.map(row).join('')}</div></div>
+  <div class="row"><span class="lab">Bardak</span>${segI('cup',N.cups,CUPS.map(c=>c.n),i=>vol(o)>CUPS[i].cap)}</div>
+  <div class="row"><span class="lab">Buz</span>${segI('ice',[0,1],ICE)}</div>
+  <div class="row"><span class="lab">Yöntem</span>${segI('meth',N.meth,METH)}</div>
+  <div class="row"><span class="lab">Süsleme</span><div class="seg">${N.gar.map(i=>`<button data-f="gar" data-i="${i}" aria-pressed="${!!o.gar[i]}">${GAR[i]}</button>`).join('')}</div></div>`;
+}
+function bindBuilder(o,onchg){
+  const b=$('bld');const draw=()=>{b.innerHTML=builderHTML(o);$('cup').innerHTML=previewSVG(o);onchg&&onchg()};
+  b.onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const f=t.dataset.f,i=+t.dataset.i,d=+t.dataset.d;
+    if(f==='base'){Object.assign(o,fromRec(+t.dataset.v));snd('pop')}else if(f==='amt'){o.amt[i]=Math.max(0,o.amt[i]+d);if(d>0)snd(PUMP.includes(i)?'fis':'pour')}
+    else if(f==='gar'){o.gar[i]=o.gar[i]?0:1;snd('pop')}else{o[f]=+t.dataset.v;if(f==='ice'&&o.ice)snd('clink')}draw()};
+  draw();
+}
+function orderScreen(title,sub,o,jet,onSend,timerEl){
+  app.innerHTML=`<div class="stage"><div class="cupbox"><div id="cup"></div><div class="meta" id="meta"></div></div>
+  <div><div style="display:flex;justify-content:space-between;align-items:end;gap:10px;flex-wrap:wrap"><h2 class="title">${esc(title)}</h2>${timerEl?'<div class="timer" id="t"></div>':''}</div><p class="sub">${esc(sub)}</p><div id="bld"></div>
+  <div class="actions"><button class="go" id="ok">Siparişi ver</button><span id="w" class="warn"></span></div></div></div>`;
+  const meta=$('meta'),ok=$('ok'),w=$('w');
+  bindBuilder(o,()=>{const m=mods(o);meta.innerHTML=`<span>${REC[o.base].name}</span><span>Zorluk <b>${diff(o)}</b></span>${jet!=null?`<span>Jeton ${m} / ${jet}</span>`:''}`;
+    const over=jet!=null&&m>jet;ok.disabled=over;w.textContent=over?'Bütçen bu kadar değişikliğe yetmiyor':''});
+  ok.onclick=onSend;
+}
+
+/* ================= tezgâh (dokunmatik hazırlama) ================= */
+const MACHINE=`<g><rect x="112" y="22" width="176" height="186" rx="20" fill="#e2553f"/><rect x="112" y="22" width="176" height="30" rx="14" fill="#c9442f"/><rect x="124" y="60" width="152" height="70" rx="12" fill="#f06a52"/>
+ <circle cx="160" cy="95" r="24" fill="#fffaf0" stroke="#c9442f" stroke-width="4"/><g id="needle"><path d="M160 95 L160 76" stroke="#2a1810" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="160" cy="95" r="4" fill="#2a1810"/>
+ <g id="brew" style="cursor:pointer"><circle cx="242" cy="95" r="27" fill="#ffd166" stroke="#c9442f" stroke-width="4"/><circle id="brewin" cx="242" cy="95" r="18" fill="#ff7a2f"/><text x="242" y="148" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" fill="#fffaf0">BAS · TUT</text></g>
+ <rect x="168" y="208" width="64" height="18" rx="6" fill="#9aa6b2"/><rect x="186" y="224" width="28" height="12" rx="3" fill="#6e7b88"/><rect x="140" y="390" width="120" height="12" rx="4" fill="#6e7b88"/></g>`;
+const FREEZER=`<g><rect x="112" y="22" width="176" height="186" rx="20" fill="#7fc8e8"/><rect x="112" y="22" width="176" height="30" rx="14" fill="#5fb3d9"/><text x="200" y="43" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="600" fill="#fffaf0">DONDURMA</text><rect x="124" y="60" width="152" height="112" rx="12" fill="#e9f7fd"/>
+ <g data-tub="8" style="cursor:grab"><rect x="128" y="64" width="44" height="104" fill="transparent"/><rect x="130" y="100" width="40" height="44" rx="6" fill="#fff" stroke="#bfe3f3" stroke-width="2"/><ellipse cx="150" cy="101" rx="20" ry="8" fill="#f8f0d8"/><circle cx="144" cy="95" r="8" fill="#f8f0d8"/><circle cx="157" cy="96" r="7" fill="#f8f0d8"/><text x="150" y="160" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="8.5" font-weight="600" fill="#2a4a5e">VANİLYA</text></g>
+ <g data-tub="9" style="cursor:grab"><rect x="178" y="64" width="44" height="104" fill="transparent"/><rect x="180" y="100" width="40" height="44" rx="6" fill="#fff" stroke="#bfe3f3" stroke-width="2"/><ellipse cx="200" cy="101" rx="20" ry="8" fill="#6b3e26"/><circle cx="194" cy="95" r="8" fill="#6b3e26"/><circle cx="207" cy="96" r="7" fill="#6b3e26"/><text x="200" y="160" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="8.5" font-weight="600" fill="#2a4a5e">ÇİKOLATA</text></g>
+ <g data-tub="10" style="cursor:grab"><rect x="228" y="64" width="44" height="104" fill="transparent"/><rect x="230" y="100" width="40" height="44" rx="6" fill="#fff" stroke="#bfe3f3" stroke-width="2"/><ellipse cx="250" cy="101" rx="20" ry="8" fill="#f4a6b8"/><circle cx="244" cy="95" r="8" fill="#f4a6b8"/><circle cx="257" cy="96" r="7" fill="#f4a6b8"/><text x="250" y="160" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="8.5" font-weight="600" fill="#2a4a5e">ÇİLEK</text></g>
+ <text x="200" y="192" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="600" fill="#fffaf0">TOPU BARDAĞA SÜRÜKLE</text><rect x="140" y="390" width="120" height="12" rx="4" fill="#6e7b88"/></g>`;
+const stageSVG=st=>`<svg id="sc" viewBox="0 0 400 620" role="img" aria-label="${st==='s'?'Milkshake tezgâhı':'Kahve tezgâhı'}">
+<defs><pattern id="tile" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#f3e3cf"/><path d="M0 .5H40M.5 0V40" stroke="#e8d3b9" stroke-width="1.5"/></pattern></defs>
+<rect width="400" height="404" fill="url(#tile)"/><rect x="0" y="232" width="400" height="10" fill="#b77a49"/>
+${st==='s'?FREEZER:MACHINE}
+<g id="cupshelf"></g><g id="pumps"></g>
+<g id="bucket" style="cursor:grab"><path d="M302 330 L388 330 L380 400 L310 400 Z" fill="#9fc9e0"/><rect x="298" y="322" width="94" height="12" rx="6" fill="#7fb2cf"/>
+ <rect x="316" y="312" width="16" height="16" rx="3" fill="#fff" fill-opacity=".85"/><rect x="336" y="308" width="16" height="16" rx="3" fill="#fff" fill-opacity=".85"/><rect x="356" y="313" width="16" height="16" rx="3" fill="#fff" fill-opacity=".85"/>
+ <text x="345" y="372" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="600" fill="#2a4a5e">BUZ</text></g>
+<rect x="0" y="400" width="400" height="220" fill="#d9a06b"/><rect x="0" y="400" width="400" height="12" fill="#a8693c"/>
+<g id="labels" font-family="Nunito, sans-serif" font-weight="800" font-size="11" fill="#5a3520" text-anchor="middle"></g>
+<g id="cupg"></g><g id="stream"></g><g id="items"></g><g id="drag"></g></svg>`;
+const PB=[{i:4,x:26,c:'#f2d98a',t:'VAN'},{i:5,x:58,c:'#c9772f',t:'KAR'},{i:6,x:90,c:'#9a6a3e',t:'FIN'}];
+const MINI={0:{n:'Fincan',g:'<path d="M-13 -18 h26 l-3 16 q-1 4 -5 4 h-10 q-4 0 -5 -4z" fill="#fffaf0" stroke="#e3d3c2" stroke-width="1.5"/><path d="M12 -14 q8 0 7 6 q-1 5 -8 5" fill="none" stroke="#e3d3c2" stroke-width="2.5"/>'},
+ 1:{n:'Latte',g:'<path d="M-10 -44 h20 l-2 42 q0 2 -3 2 h-10 q-3 0 -3 -2z" fill="#e9f3f7" stroke="#9fb7c4" stroke-width="1.5"/>'},
+ 2:{n:'Karton',g:'<path d="M-12 -38 h24 l-3 36 q0 2 -3 2 h-12 q-3 0 -3 -2z" fill="#f3e9db" stroke="#b5835a" stroke-width="1.5"/><path d="M-11 -28 h22 l-1.5 14 h-19z" fill="#b5835a" fill-opacity=".6"/>'},
+ 3:{n:'Shake',g:'<path d="M-14 -46 h28 l-8 44 q0 2 -3 2 h-6 q-3 0 -3 -2z" fill="#fdeef2" stroke="#e7a3b6" stroke-width="1.5"/><path d="M4 -46 l8 -12" stroke="#ff7a2f" stroke-width="3" stroke-linecap="round"/>'}};
+const pitcher=(fill,top)=>`<path d="M-20 -26 L18 -26 L22 26 L-22 26 Z" fill="#dfe6ec"/><path d="M-20 -26 L-30 -34 L-18 -18 Z" fill="#dfe6ec"/><path d="M20 -16 q16 2 14 18 q-2 12 -14 12" fill="none" stroke="#b8c4ce" stroke-width="5"/><rect x="-18" y="-12" width="36" height="34" rx="3" fill="${fill}"/>${top||''}<path d="M-20 -26 L18 -26 L22 26 L-22 26 Z" fill="none" stroke="#b8c4ce" stroke-width="2.5"/>`;
+const shakerG=(cap,label)=>`<rect x="-14" y="-14" width="28" height="40" rx="8" fill="#fffaf0" stroke="#e3d3c2" stroke-width="2"/><path d="M-14 -14 q14 -20 28 0 z" fill="${cap}"/><circle cx="-5" cy="-19" r="1.6" fill="#fffaf0"/><circle cx="0" cy="-22" r="1.6" fill="#fffaf0"/><circle cx="5" cy="-19" r="1.6" fill="#fffaf0"/><text x="0" y="12" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="9" font-weight="600" fill="#5a3520">${label}</text>`;
+const SHAKER_G=`<rect x="-14" y="-10" width="28" height="38" rx="7" fill="#c9d3de"/><rect x="-11" y="-24" width="22" height="16" rx="6" fill="#aeb9c6"/><rect x="-6" y="-32" width="12" height="10" rx="3" fill="#97a3b2"/>`;
+const MIXER_G=`<rect x="-16" y="10" width="32" height="18" rx="5" fill="#e2553f"/><circle cx="0" cy="19" r="4" fill="#ffd166"/><path d="M-14 10 L-11 -30 L11 -30 L14 10 Z" fill="#e9f7fd" stroke="#9fc9e0" stroke-width="2"/><rect x="-13" y="-36" width="26" height="7" rx="3" fill="#2a1810"/><path d="M-6 2 l12 -6 M-6 -6 l12 6" stroke="#9aa6b2" stroke-width="2"/>`;
+const ITEMS_K=[
+ {k:'milk',ing:1,hx:46,hy:470,l:'Süt',g:pitcher('#f5ecdf')},{k:'oat',ing:2,hx:122,hy:470,l:'Yulaf sütü',g:pitcher('#e6d2ae')},
+ {k:'foam',ing:3,hx:198,hy:470,l:'Süt köpüğü',g:pitcher('#f5ecdf','<path d="M-18 -12 q6 -8 12 0 q6 -8 12 0 q6 -8 12 0 v8 h-36z" fill="#fffaf0"/>')},
+ {k:'choc',ing:7,hx:274,hy:470,l:'Çikolata sosu',g:`<rect x="-14" y="-22" width="28" height="48" rx="7" fill="#4a2a1a"/><path d="M-6 -22 L0 -38 L6 -22 Z" fill="#2a1810"/><rect x="-10" y="-6" width="20" height="16" rx="3" fill="#fffaf0"/><text x="0" y="6" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="8" font-weight="600" fill="#4a2a1a">ÇİKO</text>`},
+ {k:'cream',gar:0,hx:350,hy:470,l:'Krem şanti',g:`<rect x="-13" y="-20" width="26" height="46" rx="6" fill="#dfe6ec"/><rect x="-5" y="-34" width="10" height="16" rx="3" fill="#fffaf0"/><path d="M-5 -34 l5 -8 l5 8z" fill="#fffaf0"/><rect x="-13" y="-4" width="26" height="12" fill="#ff7a2f"/>`},
+ {k:'cin',gar:1,hx:52,hy:562,l:'Tarçın',g:shakerG('#a0522d','TARÇIN')},{k:'cocoa',gar:2,hx:128,hy:562,l:'Kakao',g:shakerG('#4a2a1a','KAKAO')},
+ {k:'car',gar:3,hx:204,hy:562,l:'Karamel sos',g:`<rect x="-12" y="-18" width="24" height="44" rx="8" fill="#e09a3c"/><path d="M-5 -18 L0 -34 L5 -18 Z" fill="#c9772f"/><rect x="-9" y="-2" width="18" height="12" rx="3" fill="#fffaf0"/>`},
+ {k:'spoon',stir:true,hx:280,hy:562,l:'Kaşık',g:`<rect x="-3" y="-34" width="6" height="52" rx="3" fill="#b8c4ce"/><ellipse cx="0" cy="22" rx="9" ry="12" fill="#b8c4ce"/>`},
+ {k:'shaker',shake:true,hx:352,hy:562,l:'Shaker',g:SHAKER_G}];
+const ITEMS_S=[
+ {k:'milk',ing:1,hx:46,hy:470,l:'Süt',g:pitcher('#f5ecdf')},{k:'straw',ing:12,hx:122,hy:470,l:'Çilek püresi',g:pitcher('#d8344f')},
+ {k:'choc',ing:7,hx:198,hy:470,l:'Çikolata sosu',g:ITEMS_K[3].g},
+ {k:'banana',chunk:11,hx:274,hy:470,l:'Muz',g:`<path d="M-26 -2 h52 q-4 26 -26 26 q-22 0 -26 -26z" fill="#fffaf0" stroke="#e3d3c2" stroke-width="2"/><circle cx="-12" cy="-6" r="8" fill="#f3e08a" stroke="#d9c25a" stroke-width="2"/><circle cx="4" cy="-9" r="8" fill="#f3e08a" stroke="#d9c25a" stroke-width="2"/><circle cx="16" cy="-4" r="7" fill="#f3e08a" stroke="#d9c25a" stroke-width="2"/>`},
+ {k:'cream',gar:0,hx:350,hy:470,l:'Krem şanti',g:ITEMS_K[4].g},
+ {k:'cocoa',gar:2,hx:52,hy:562,l:'Kakao',g:ITEMS_K[6].g},{k:'car',gar:3,hx:128,hy:562,l:'Karamel sos',g:ITEMS_K[7].g},
+ {k:'cherry',gar:4,hx:204,hy:562,l:'Kiraz',g:`<rect x="-15" y="-16" width="30" height="40" rx="8" fill="#fdeef2" stroke="#e7a3b6" stroke-width="2"/><rect x="-16" y="-22" width="32" height="8" rx="3" fill="#c2142b"/><circle cx="-6" cy="8" r="6" fill="#c2142b"/><circle cx="6" cy="12" r="6" fill="#c2142b"/><circle cx="0" cy="0" r="6" fill="#c2142b"/>`},
+ {k:'spoon',stir:true,hx:280,hy:562,l:'Kaşık',g:ITEMS_K[8].g},{k:'mixer',blend:true,hx:352,hy:562,l:'Mikser',g:MIXER_G}];
+let ITEMS=ITEMS_K;
+let drag=null,brewing=false,cube=null,lastPour=0;
+const drawCup=()=>{const g=$('cupg');if(g)g.innerHTML=cupMarkup(S,'cupclip')};
+const surfaceY=()=>surfaceOf(S);
+function renderShelf(){const xs=[314,347,380];$('cupshelf').innerHTML=STN[CT.st].cups.map((ci,k)=>{const m=MINI[ci],x=xs[k];return `<g data-cup="${ci}" style="cursor:pointer"><rect x="${x-16}" y="176" width="32" height="74" rx="8" fill="${S.cup===ci?'#ff7a2f':'transparent'}" fill-opacity="${S.cup===ci?.22:1}" stroke="${S.cup===ci?'#ff7a2f':'none'}" stroke-width="2"/><g transform="translate(${x} 230)">${m.g}</g><text x="${x}" y="245" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="9.5" fill="#5a3520">${m.n}</text></g>`}).join('')}
+function drawItems(){const g=$('items');if(g)g.innerHTML=ITEMS.map(it=>`<g data-item="${it.k}" transform="translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.rot.toFixed(1)})" style="cursor:grab"><rect x="-32" y="-44" width="64" height="84" fill="transparent"/>${it.g}</g>`).join('')}
+function overCup(x,y){const c=C();return Math.abs(x-200)<c.mw/2+26&&y<c.top-4&&y>c.top-210}
+function inCup(x,y){const c=C();return Math.abs(x-200)<c.mw/2+6&&y>c.top-30&&y<c.bot+10}
+function renderCounterTicket(show){
+  const o=CT.cfg.order,tk=$('tk');if(!tk)return;const own=CT.cfg.own?'<span class="own">Kendi siparişin!</span>':'';
+  if(show)tk.innerHTML=`${own}<h2>${esc(REC[o.base].name)}</h2><ul>${ticketList(o).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><span class="memo" id="ml"></span>`;
+  else tk.innerHTML=`${own}<h2>${esc(REC[o.base].name)}</h2>${CT.cfg.book?`<span class="memo">Standart tarif:</span><ul>${ticketList(fromRec(o.base)).map(x=>`<li class="std">${esc(x)}</li>`).join('')}</ul><span class="memo">Değişiklikleri hatırla</span>`:'<span class="memo">Tarifi ezberden yap</span>'}`;
+}
+function startCounter(cfg){
+  stopCounter();document.body.classList.add('fit');
+  const stn=stOf(cfg.order);CT={cfg,done:false,ints:[],st:stn};S=fresh(stn==='s'?3:1);ITEMS=stn==='s'?ITEMS_S:ITEMS_K;drag=null;cube=null;brewing=false;
+  app.innerHTML=`<div class="ctr memo" id="ctr"><div class="ticket ctk" id="tk"></div><div class="stagebox">${stageSVG(stOf(cfg.order))}</div><div class="bar"><button class="go" id="serve">Servis et</button><button id="reset">Boşalt</button><button id="help" aria-label="Nasıl oynanır">?</button><span class="time" id="clock"></span></div></div>`;
+  $('pumps').innerHTML=PB.map(p=>`<g data-pump="${p.i}" style="cursor:pointer"><g class="ph"><rect x="${p.x-3}" y="276" width="6" height="22" fill="#6e7b88"/><rect x="${p.x-12}" y="270" width="24" height="9" rx="4" fill="#2a1810"/><path d="M${p.x+10} 284 h12 v6" fill="none" stroke="#6e7b88" stroke-width="4"/></g><rect x="${p.x-14}" y="298" width="28" height="100" rx="8" fill="${p.c}"/><rect x="${p.x-10}" y="330" width="20" height="34" rx="4" fill="#fffaf0"/><text x="${p.x}" y="352" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="10" font-weight="600" fill="#2a1810">${p.t}</text></g>`).join('');
+  $('labels').innerHTML=ITEMS.map(it=>`<text x="${it.hx}" y="${it.hy+46}">${it.l}</text>`).join('');
+  ITEMS.forEach(it=>{it.x=it.hx;it.y=it.hy;it.rot=0});renderShelf();drawItems();drawCup();
+  renderCounterTicket(true);if(cfg.own)snd('boom');
+  let ml=cfg.memo,left=cfg.make;CT.memo=true;const mlf=()=>{const m=$('ml');if(m)m.textContent='Ezberle! '+ml+' sn'};mlf();
+  const endMemo=()=>{const tk=$('tk'),ctr=$('ctr');if(!tk||!ctr)return;CT.memo=false;const a=tk.getBoundingClientRect();ctr.classList.remove('memo');renderCounterTicket(false);const b=tk.getBoundingClientRect();
+    tk.style.transformOrigin='top left';tk.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${(a.width/b.width).toFixed(3)},${(a.height/b.height).toFixed(3)})`;tk.offsetWidth;tk.style.transition='transform .6s cubic-bezier(.2,.8,.2,1)';tk.style.transform='';later(()=>{tk.style.transition='';tk.style.transformOrigin=''},650);snd('fis')};if(ml<=0)endMemo();
+  const ck=()=>{const c=$('clock');if(c){c.textContent=left+' sn';c.classList.toggle('low',left<=10)}};ck();
+  CT.ints.push(setInterval(()=>{if(ml>0){ml--;mlf();if(ml===0)endMemo();return}left--;ck();if(left<=5&&left>0)snd('tick');if(left<=0)serveCounter()},1000));
+  const sc=$('sc');
+  const pt=e=>{const p=sc.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sc.getScreenCTM().inverse())};
+  sc.addEventListener('pointerdown',e=>{if(!CT||CT.done||CT.memo)return;ac();const p=pt(e),t=e.target;
+    const cu=t.closest('[data-cup]');if(cu){const c=+cu.dataset.cup;if(c!==S.cup){S=fresh(c);snd('pop');renderShelf();drawCup()}return}
+    if(t.closest('#brew')){brewing=true;humOn();try{sc.setPointerCapture(e.pointerId)}catch(_){}return}
+    const pu=t.closest('[data-pump]');if(pu){addLiquid(+pu.dataset.pump,1);snd('fis');const ph=pu.querySelector('.ph');ph.style.transform='translateY(7px)';later(()=>ph.style.transform='',120);drawCup();return}
+    const tb=t.closest('[data-tub]');if(tb){cube={x:p.x,y:p.y,k:+tb.dataset.tub};try{sc.setPointerCapture(e.pointerId)}catch(_){}snd('pop');drawCube();return}
+    if(t.closest('#bucket')){cube={x:p.x,y:p.y,k:'ice'};try{sc.setPointerCapture(e.pointerId)}catch(_){}snd('clink');drawCube();return}
+    const g=t.closest('[data-item]');if(g){const it=ITEMS.find(i=>i.k===g.dataset.item);if(it.shake){openShaker();return}if(it.stir){openStirrer();return}if(it.blend){openMixer();return}if(it.chunk){cube={x:p.x,y:p.y,k:it.chunk};try{sc.setPointerCapture(e.pointerId)}catch(_){}snd('pop');drawCube();return}drag={it,dx:it.x-p.x,dy:it.y-p.y,px:p.x,py:p.y};try{sc.setPointerCapture(e.pointerId)}catch(_){}}});
+  sc.addEventListener('pointermove',e=>{if(!CT)return;const p=pt(e);
+    if(cube){cube.x=p.x;cube.y=p.y;drawCube();return}
+    if(drag){const it=drag.it;it.x=Math.max(10,Math.min(390,p.x+drag.dx));it.y=Math.max(20,Math.min(600,p.y+drag.dy));
+      if(it.stir&&inCup(it.x,it.y+20)&&total()>0){S.stir+=Math.hypot(p.x-drag.px,p.y-drag.py);if(S.stir>380&&!S.stirred){S.stirred=true;mixState(S);snd('pop');drawCup()}else if(Math.random()<.15)snd('clink')}
+      drag.px=p.x;drag.py=p.y}});
+  const release=()=>{if(brewing){brewing=false;humOff()}
+    if(cube){if(Math.abs(cube.x-200)<C().mw/2+6&&cube.y<C().bot-10&&cube.y>C().top-70){if(cube.k==='ice'){S.ice++;snd('clink');later(()=>snd('clink'),90)}else{addLiquid(cube.k,1);snd(cube.k===11?'pop':'scoop')}drawCup()}cube=null;const d=$('drag');if(d)d.innerHTML=''}
+    if(drag){const it=drag.it;drag=null;it.rot=0;const sx=it.x,sy=it.y,st=performance.now();const back=n=>{const k=Math.min(1,(n-st)/220);it.x=sx+(it.hx-sx)*k;it.y=sy+(it.hy-sy)*k;if(k<1)requestAnimationFrame(back)};requestAnimationFrame(back)}};
+  sc.addEventListener('pointerup',release);sc.addEventListener('pointercancel',release);
+  $('serve').onclick=serveCounter;$('reset').onclick=()=>{if(!CT||CT.done)return;S=fresh(S.cup);snd('pour');drawCup()};$('help').onclick=showHelp;
+}
+function drawCube(){const d=$('drag');if(!d)return;if(!cube){d.innerHTML='';return}const x=cube.x,y=cube.y;
+  d.innerHTML=cube.k==='ice'?`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="4" fill="#fff" fill-opacity=".9" stroke="#9fc9e0" stroke-width="2"/>`:cube.k===11?`<circle cx="${x}" cy="${y}" r="10" fill="#f3e08a" stroke="#d9c25a" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="3" fill="#d9c25a"/>`:`<path d="M${x-18} ${y+6} h36 l-6 26 h-24z" fill="#b8c4ce"/><circle cx="${x}" cy="${y}" r="15" fill="${ING[cube.k][1]}" stroke="#2a1810" stroke-opacity=".2" stroke-width="2"/>`}
+function stopCounter(){if(!CT)return;CT.ints.forEach(clearInterval);CT=null;brewing=false;humOff();pourSet(null);drag=null;cube=null;document.body.classList.remove('fit');$('ov').innerHTML=''}
+function serveCounter(){if(!CT||CT.done)return;CT.done=true;const r=scoreMade(CT.cfg.order,S),cb=CT.cfg.onDone;r.made=serMade(S);snd('stamp');stopCounter();cb(r)}
+function showHelp(){$('ov').innerHTML=`<div class="card"><h2 style="font-size:26px;margin-bottom:8px">Nasıl hazırlanır</h2><p class="chip" style="font-size:15px;line-height:1.6">Bardak: raftaki bardaklardan birine dokun. Espresso: kırmızı düğmeyi basılı tut. Dondurma: dolaptaki kaptan topu bardağa sürükle (her top 1 ölçü). Muz: kâseden dilimi bardağa sürükle. Sürahiler, sos ve süsler: bardağın üstüne sürükle ve tut. Şurup: pompaya dokun (şurup hacim kaplamaz). Buz: kovadan bardağa sürükle. Karıştırmak için kaşığa dokun: telefonu yuvarlak çevir ya da parmağınla daire çiz; çalkalamak için shaker'a dokun. Milkshake tezgâhında mikser var: düğmeyi 4–5,5 saniye basılı tut. Bardağın yanındaki çizgiler ölçüyü gösterir; ±0,25 ölçü fark kusursuz sayılır.</p><div class="actions"><button class="go" id="hclose">Tamam</button></div></div>`;$('hclose').onclick=()=>{$('ov').innerHTML=''}}
+let lt=performance.now();
+function loop(n){const dt=Math.min(.05,(n-lt)/1000);lt=n;
+  if(CT&&!CT.done&&$('sc')){let st='',changed=false;const nd=$('needle');
+    if(nd){if(brewing){addLiquid(0,RATE[0]*dt);changed=true;const sy=surfaceY().toFixed(1);st+=`<path d="M196 236 V${sy} M204 236 V${sy}" stroke="#3b1f12" stroke-width="3.5"/>`;nd.setAttribute('transform',`rotate(${60+Math.sin(n/90)*6} 160 95)`)}
+    else nd.setAttribute('transform','rotate(0 160 95)');
+    $('brewin').setAttribute('r',brewing?14:18)}
+    if(drag){const it=drag.it,over=overCup(it.x,it.y);
+      if(it.ing!=null){it.rot=over?-38:0;if(over){addLiquid(it.ing,RATE[it.ing]*dt);changed=true;const col=ING[it.ing][1],sx=it.x-22,d=`M${sx.toFixed(1)} ${(it.y-18).toFixed(1)} Q${((sx+200)/2).toFixed(1)} ${(it.y-6).toFixed(1)} 200 ${surfaceY().toFixed(1)}`;st+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${it.ing===7?4:7}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#7a5d4b" stroke-opacity=".25" stroke-width="1.5"/>`;}}
+      else if(it.gar!=null){it.rot=over?(it.gar===1||it.gar===2?160+Math.sin(n/60)*14:-30):0;if(over&&!S.gar[it.gar]){S.gp[it.gar]+=dt;
+          if(it.gar===1||it.gar===2)for(let i=0;i<4;i++)st+=`<circle cx="${(180+Math.random()*40).toFixed(1)}" cy="${(it.y+10+Math.random()*Math.max(0,surfaceY()-it.y-10)).toFixed(1)}" r="2" fill="${it.gar===1?'#a0522d':'#4a2a1a'}"/>`;
+          else if(it.gar!==4)st+=`<path d="M${it.x-8} ${it.y-10} Q${(it.x+200)/2} ${it.y} 200 ${surfaceY()-8}" fill="none" stroke="${it.gar===0?'#fffdf7':'#c9772f'}" stroke-width="5" stroke-linecap="round"/>`;
+          if(S.gp[it.gar]>.7){S.gar[it.gar]=1;snd('pop');changed=true}}}
+      else{const ins=it.stir&&inCup(it.x,it.y+20);it.rot=ins?Math.sin(n/80)*20:0;
+        if(ins&&!S.stirred&&total()>0){const c=C(),f=Math.min(1,S.stir/380),a=f*2*Math.PI,cy=c.top-14;st+=`<circle cx="200" cy="${cy}" r="14" fill="#fffaf0" stroke="#e3d3c2" stroke-width="3"/><path d="M200 ${cy-14} A14 14 0 ${a>Math.PI?1:0} 1 ${(200+14*Math.sin(a)).toFixed(1)} ${(cy-14*Math.cos(a)).toFixed(1)}" fill="none" stroke="#ff7a2f" stroke-width="4" stroke-linecap="round"/>`}}}
+    $('stream').innerHTML=st;if(changed)drawCup();drawItems();pourSet(drag&&drag.it.ing!=null&&overCup(drag.it.x,drag.it.y)?drag.it.ing:null)}
+  else if(PS.k!=null)pourSet(null);
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function openMixer(){if(!CT||CT.done)return;if(total()<.5){snd('clink');return}
+  let lv=S.blended&&S.lv!=null?S.lv:0,run=false,dn=false,t=15,last=0;const col=(()=>{const st=clone(S);mixState(st);return st.segs[0]?st.segs[0].c:'#fffaf0'})();
+  $('ov').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="back" id="xb">← Geri</button><h2 style="font-size:30px;margin-right:auto">Mikser</h2><span class="time" id="st">15</span></div>
+  <p class="chip">Düğmeyi basılı tut, bırakınca durur. Hedef: 4–5,5 saniye çalıştırmak. Kısa kalırsa topak olur, uzun kalırsa sulanır.</p>
+  <div class="meter"><b style="left:50%;width:20%"></b><i id="mi"></i></div><div style="text-align:center;font-family:Fredoka,sans-serif;font-size:26px" id="sec">0,0 sn</div>
+  <svg viewBox="0 0 200 220" style="display:block;width:150px;margin:0 auto" aria-hidden="true"><path d="M50 150 L60 30 L140 30 L150 150 Z" fill="#e9f7fd" stroke="#9fc9e0" stroke-width="4"/><clipPath id="mxc"><path d="M50 150 L60 30 L140 30 L150 150 Z"/></clipPath><g clip-path="url(#mxc)"><rect x="40" y="70" width="120" height="90" fill="${col}"/><g id="sw"><path d="M60 90 q40 -26 80 0 q-40 26 -80 0" fill="#fff" fill-opacity=".35"/><path d="M70 120 q30 -16 60 0" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/></g></g><rect x="56" y="20" width="88" height="12" rx="5" fill="#2a1810"/><rect x="40" y="150" width="120" height="52" rx="12" fill="#e2553f"/><circle cx="100" cy="176" r="12" fill="#ffd166" id="mxl"/></svg>
+  <div class="actions" style="margin-top:10px"><button class="go" id="run" style="flex:1;touch-action:none;user-select:none;-webkit-user-select:none">Basılı tut: çalıştır</button><button id="pour">Bardağa dök</button></div></div>`;
+  const mi=$('mi'),sec=$('sec'),sw=$('sw'),rb=$('run');
+  const show=()=>{mi.style.width=Math.min(100,lv)+'%';sec.textContent=fmt(lv*.08)+' sn';sec.style.color=lv<50?'':lv<=70?'var(--good)':'var(--bad)'};show();
+  const on=e=>{e.preventDefault();if(dn)return;run=true;{const x=$('xb');if(x)x.style.display='none'}humOn(150);rb.textContent='Çalışıyor…';try{rb.setPointerCapture(e.pointerId)}catch(_){}};
+  const off=()=>{if(!run)return;run=false;humOff();rb.textContent='Basılı tut: çalıştır'};
+  rb.addEventListener('pointerdown',on);rb.addEventListener('pointerup',off);rb.addEventListener('pointercancel',off);rb.addEventListener('pointerleave',off);
+  let lt2=performance.now();const anim=n=>{if(dn)return;const dt=Math.min(.05,(n-lt2)/1000);lt2=n;if(run){lv+=dt/8*100;show();sw.setAttribute('transform',`rotate(${(n/4)%360} 100 105)`);if(n-last>140){snd('shake');last=n}$('mxl').setAttribute('fill',(n/120|0)%2?'#ff7a2f':'#ffd166')}requestAnimationFrame(anim)};requestAnimationFrame(anim);
+  const end=()=>{if(dn)return;dn=true;off();clearInterval(tm);if(!CT)return;if(lv>0){S.blended=true;S.shaken=false;S.lv=Math.round(lv);mixState(S)}snd('pour');$('ov').innerHTML='';drawCup()};
+  const tm=setInterval(()=>{t--;const s2=$('st');if(s2)s2.textContent=t;if(t<=0)end()},1000);if(CT)CT.ints.push(tm);
+  $('pour').onclick=end;$('xb').onclick=()=>{dn=true;off();clearInterval(tm);$('ov').innerHTML=''}}
+let MOT_OK=false;
+/* ---- Karıştırma: telefonu yuvarlak çevir ya da parmakla daire çiz. Ters yön geri alır, sert sallama taşırır ---- */
+function openStirrer(){if(!CT||CT.done)return;if(total()<.5){snd('clink');return}if(S.stirred){snd('clink');return}
+  const TURNS=6,T=TURNS*2*Math.PI;let pr=0,t=20,dn=false,ang=-Math.PI/2,fa=null,lastQ=0,rough=0,gx=0,gy=0,gz=9.8,lx=0,ly=0,lz=0,mp=null,mt=0,sk=0,skc=false;
+  const top=S.segs.length?S.segs[S.segs.length-1].c:'#c69c6d',bot=S.segs.length?S.segs[0].c:top;
+  $('ov').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="back" id="xb">← Geri</button><h2 style="font-size:30px;margin-right:auto">Karıştır!</h2><span class="time" id="kt">20</span></div><p class="chip">Telefonu yavaşça yuvarlak çevir ya da bardağın içinde parmağınla daire çiz. Hep aynı yöne ${TURNS} tur. Sert sallarsan taşar!</p><button class="go" id="kmot" style="display:none;width:100%;margin:0 0 8px">📱 Telefonu çevirerek karıştır</button>
+  <div class="shk" id="ka" style="height:270px"><svg id="kv" viewBox="-130 -130 260 260" style="width:260px;height:260px"><circle r="112" fill="none" stroke="var(--line)" stroke-width="12"/><path id="kr" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" d=""/><circle r="92" fill="#fff" stroke="#3b2a1e" stroke-width="5"/><circle r="84" fill="${bot}"/><g id="ksw"><path d="M-60 0 A60 60 0 0 1 0 -60" stroke="${top}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M60 0 A60 60 0 0 1 0 60" stroke="${top}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M-66 8 A66 66 0 0 1 -8 -66 M66 -8 A66 66 0 0 1 8 66" stroke="#000" stroke-opacity=".13" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-36 0 A36 36 0 0 1 0 -36 M36 0 A36 36 0 0 1 0 36" stroke="#fff" stroke-opacity=".55" stroke-width="6" fill="none" stroke-linecap="round"/></g><g id="ksp"><rect x="-4" y="-62" width="8" height="52" rx="4" fill="#c9d3de" stroke="#8b98a5" stroke-width="2"/><ellipse cx="0" cy="0" rx="11" ry="15" fill="#b8c4ce" stroke="#8b98a5" stroke-width="2"/></g></svg></div>
+  <div class="actions" style="margin-top:10px"><span class="chip" id="km">0 / ${TURNS} tur</span><button id="kok">Bitir</button></div></div>`;
+  const ka=$('ka'),kv=$('kv');
+  const draw=()=>{const f=Math.min(1,Math.abs(pr)/T),a=f*2*Math.PI,r=112;$('kr').setAttribute('d',f<=0?'':f>=1?`M0 -${r} A${r} ${r} 0 1 1 -0.01 -${r}`:`M0 -${r} A${r} ${r} 0 ${a>Math.PI?1:0} ${pr>=0?1:0} ${(pr>=0?1:-1)*r*Math.sin(a)} ${-r*Math.cos(a)}`);
+    const sx=58*Math.cos(ang),sy=58*Math.sin(ang);$('ksp').setAttribute('transform',`translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${(ang*180/Math.PI+90).toFixed(1)})`);$('ksw').setAttribute('transform',`rotate(${(pr*180/Math.PI*.6).toFixed(1)})`);
+    if(!dn&&rough<1.2)$('km').textContent=`${Math.min(TURNS,Math.floor(Math.abs(pr)/(2*Math.PI)))} / ${TURNS} tur`};
+  const step=d=>{if(dn)return;d=Math.max(-1.2,Math.min(1.2,d));pr+=d;{const x=$('xb');if(x)x.style.display='none'}ang+=d;const q=Math.floor(Math.abs(pr)/(Math.PI/2));if(q!==lastQ){if(q>lastQ){snd('clink');try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}lastQ=q}
+    if(Math.abs(pr)>=T){dn=true;finish(true);return}draw()};
+  ka.onpointerdown=e=>{fa=null;try{ka.setPointerCapture(e.pointerId)}catch(_){}mv(e)};
+  const mv=e=>{if(!(e.buttons||e.pointerType==='touch'))return;const r=kv.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<r.width*.2){fa=null;return}const a=Math.atan2(y,x);if(fa!=null){let d=a-fa;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang=a-d;step(d)}else{ang=a;draw()}fa=a};
+  ka.onpointermove=mv;ka.onpointerup=ka.onpointercancel=()=>{fa=null};
+  const mot=e=>{if(dn)return;const G=e.accelerationIncludingGravity;if(!G||G.x==null)return;const nw=performance.now(),dt=mt?Math.min(.1,(nw-mt)/1000):.016;mt=nw;
+    if(!MOT_OK&&(G.x||G.y||G.z)){MOT_OK=true;const bt=$('kmot');if(bt)bt.style.display='none'}
+    gx+=(G.x-gx)*.06;gy+=(G.y-gy)*.06;gz+=(G.z-gz)*.06;
+    const A=e.acceleration&&e.acceleration.x!=null?e.acceleration:{x:G.x-gx,y:G.y-gy,z:G.z-gz};
+    lx+=(A.x-lx)*.35;ly+=(A.y-ly)*.35;lz+=(A.z-lz)*.35;
+    const gn=Math.hypot(gx,gy,gz)||1,nx=gx/gn,ny=gy/gn,nz=gz/gn;           // yerçekimi yönü
+    let ux=Math.abs(nz)<.9?-ny:1,uy=Math.abs(nz)<.9?nx:0,uz=Math.abs(nz)<.9?0:0;  // ona dik iki eksen
+    if(Math.abs(nz)>=.9){ux=1;uy=0;uz=-nx/nz*0}const un=Math.hypot(ux,uy,uz)||1;ux/=un;uy/=un;uz/=un;
+    const vx=ny*uz-nz*uy,vy=nz*ux-nx*uz,vz=nx*uy-ny*ux;
+    const pu=lx*ux+ly*uy+lz*uz,pv=lx*vx+ly*vy+lz*vz,m=Math.hypot(pu,pv),hard=Math.hypot(A.x,A.y,A.z);
+    if(hard>15){rough+=dt;if(rough>1.2&&!S.spill){S.spill=true;$('km').textContent='Taşırdın! Daha yavaş';snd('clink');drawCup()}else if(rough>.3&&!S.spill)$('km').textContent='Yavaş! Taşacak';mp=null;return}
+    rough=Math.max(0,rough-dt*.5);
+    if(m<1.4){mp=null;sk=0;skc=false;return}const a=Math.atan2(pv,pu);if(mp!=null){let d=a-mp;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(Math.abs(d)<.9){if(sk&&Math.abs(d)>.03&&Math.sign(d)!==Math.sign(sk)){sk=0;skc=false}sk+=d;if(skc)step(d*.7);else if(Math.abs(sk)>=Math.PI*.6){step(sk*.7);skc=true}}else{sk=0;skc=false}}mp=a};
+  const listen=()=>window.addEventListener('devicemotion',mot);
+  try{if(window.DeviceMotionEvent){listen();if(typeof DeviceMotionEvent.requestPermission==='function'&&!MOT_OK){const b=$('kmot');b.style.display='';b.onclick=()=>{DeviceMotionEvent.requestPermission().then(r=>{b.style.display='none';if(r==='granted')MOT_OK=true;else $('km').textContent='İzin yok, parmağınla daire çiz'}).catch(()=>{b.style.display='none'})}}}}catch(_){}
+  const finish=ok=>{dn=true;clearInterval(tm);window.removeEventListener('devicemotion',mot);if(!CT)return;if(ok){S.stirred=true;mixState(S);snd('pop');$('km').textContent='Karıştı!';draw();later(()=>{if($('ka'))$('ov').innerHTML='';drawCup()},450)}else{$('ov').innerHTML='';drawCup()}};
+  const tm=setInterval(()=>{t--;const s=$('kt');if(s)s.textContent=t;if(t<=0)finish(false)},1000);if(CT)CT.ints.push(tm);
+  $('kok').onclick=()=>finish(Math.abs(pr)>=T);$('xb').onclick=()=>{dn=true;clearInterval(tm);window.removeEventListener('devicemotion',mot);$('ov').innerHTML=''};draw()}
+function openShaker(){if(!CT||CT.done)return;if(total()<.5){snd('clink');return}let lv=0,t=15,dn=false,lx=0,ly=0,dr=false,last=0,mt=0;
+  $('ov').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="back" id="xb">← Geri</button><h2 style="font-size:30px;margin-right:auto">Çalkala!</h2><span class="time" id="st">15</span></div><p class="chip">Uzun ve sert salla! Telefonu salla ya da shaker'ı ileri geri sürükle. Göstergeyi yeşil bölgede durdur.</p><button class="go" id="smot" style="display:none;width:100%;margin:0 0 8px">📱 Telefonu sallayarak çalkala</button><div class="meter"><b></b><i id="mi"></i></div><div class="shk" id="sa"><svg id="sv" viewBox="0 0 80 170"><rect x="22" y="2" width="36" height="20" rx="7" fill="#97a3b2"/><rect x="12" y="20" width="56" height="34" rx="12" fill="#aeb9c6"/><rect x="6" y="50" width="68" height="116" rx="14" fill="#c9d3de"/></svg></div><div class="actions" style="margin-top:10px"><button class="go" id="sok">Bardağa dök</button><span class="chip" id="sm">Henüz çalkalanmadı</span></div></div>`;
+  const sa=$('sa'),sv=$('sv');const add=v=>{if(dn)return;{const x=$('xb');if(x)x.style.display='none'}lv=Math.min(100,lv+v);$('mi').style.width=lv+'%';$('sm').textContent=lv<55?'Daha çalkala':lv<=85?'Tam kıvamında, dök!':'Fazla! Köpük sönüyor';const n=performance.now();if(n-last>110){snd('shake');last=n}};
+  sa.onpointerdown=e=>{dr=true;lx=e.clientX;ly=e.clientY;try{sa.setPointerCapture(e.pointerId)}catch(_){}};
+  sa.onpointermove=e=>{if(!dr)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;const r=sa.getBoundingClientRect();sv.style.transform=`translate(${Math.max(-100,Math.min(100,e.clientX-r.left-r.width/2))}px,${Math.max(-60,Math.min(60,e.clientY-r.top-r.height/2))}px) rotate(${Math.max(-25,Math.min(25,dx*2))}deg)`;add(Math.min(1.2,(Math.abs(dx)+Math.abs(dy))/220))};
+  sa.onpointerup=sa.onpointercancel=()=>{dr=false;sv.style.transform=''};
+  const mot=e=>{const a=e.acceleration&&e.acceleration.x!=null?e.acceleration:e.accelerationIncludingGravity,th=a===e.acceleration?6:16;if(!a)return;const nw=performance.now(),dt=mt?Math.min(.1,(nw-mt)/1000):0;mt=nw;if(!MOT_OK&&(a.x||a.y||a.z)){MOT_OK=true;const bt=$('smot');if(bt)bt.style.display='none'}const g=Math.abs(a.x||0)+Math.abs(a.y||0)+Math.abs(a.z||0);if(g>th){add(Math.min(1,(g-th)/18)*9*dt);if(!dr)sv.style.transform=`translate(${Math.max(-40,Math.min(40,(a.x||0)*-4))}px,${Math.max(-40,Math.min(40,(a.y||0)*4))}px) rotate(${Math.max(-20,Math.min(20,(a.x||0)*3))}deg)`}else if(!dr)sv.style.transform=''};
+  const listen=()=>{window.addEventListener('devicemotion',mot)};
+  try{if(window.DeviceMotionEvent){listen();if(typeof DeviceMotionEvent.requestPermission==='function'&&!MOT_OK){const b=$('smot');b.style.display='';b.onclick=()=>{DeviceMotionEvent.requestPermission().then(r=>{b.style.display='none';if(r==='granted'){MOT_OK=true;listen();$('sm').textContent='Salla!'}else $('sm').textContent='Sallama izni verilmedi, sürükleyerek çalkala'}).catch(()=>{b.style.display='none';$('sm').textContent='Sallama burada açılamıyor, sürükleyerek çalkala'})}}}}catch(_){}
+  const end=()=>{if(dn)return;dn=true;clearInterval(tm);window.removeEventListener('devicemotion',mot);if(!CT)return;S.shaken=true;S.lv=lv;mixState(S);snd('pour');$('ov').innerHTML='';drawCup()};
+  const tm=setInterval(()=>{t--;const s=$('st');if(s)s.textContent=t;if(t<=0)end()},1000);if(CT)CT.ints.push(tm);
+  $('sok').onclick=end;$('xb').onclick=()=>{dn=true;clearInterval(tm);window.removeEventListener('devicemotion',mot);$('ov').innerHTML='';drawCup()}}
+function scoreMade(o,st){let E=0;const rows=[],notes=[];
+  o.amt.forEach((t,i)=>{const a=st.amt[i];if(!t&&a<.05)return;const ex=exact(i),d=Math.abs(a-t),e=ex?Math.round(d):(d<=.25?0:Math.min(2,Math.round(d*10)/10));E+=e;
+    rows.push([ING[i][0],`${t} ${unit(i)}`,ex?`${Math.round(a)} ${unit(i)}`:`${fmt(a)} ölçü`,e===0?'':(a>t?'fazla':'eksik'),e===0])});
+  const meth=st.blended?3:st.shaken?0:st.stirred?1:2,iceOk=o.ice?st.ice>=3&&st.ice<=6:st.ice===0;
+  [['Bardak',CUPS[o.cup].n,CUPS[st.cup].n,o.cup===st.cup],['Buz',o.ice?'3–6 küp':'Buzsuz',st.ice?st.ice+' küp':'Buzsuz',iceOk],['Yöntem',METH[o.meth],METH[meth],o.meth===meth]].forEach(r=>{if(!r[3]){E++;notes.push(r[0].toLowerCase()+' yanlış')}rows.push([r[0],r[1],r[2],r[3]?'':'yanlış',r[3]])});
+  GAR.forEach((g,i)=>{if(!o.gar[i]&&!st.gar[i])return;const ok=o.gar[i]===st.gar[i];if(!ok)E++;rows.push([g,o.gar[i]?'var':'yok',st.gar[i]?'var':'yok',ok?'':(st.gar[i]?'fazla':'eksik'),ok])});
+  {const mm=st.blended?3:st.shaken?0:-1,bd=BAND[mm];if(bd&&o.meth===mm&&st.lv!=null&&st.lv>=0&&(st.lv<bd[0]||st.lv>bd[1])){const lab=mm===3?'Mikser':'Çalkalama',w=st.lv<bd[0]?(mm===3?'kısa, topaklı':'az'):(mm===3?'uzun, sulandı':'fazla');E++;notes.push(lab.toLowerCase()+' '+w);rows.push([lab,mm===3?'4–5,5 sn':'yeşil bölge',mm===3?fmt(st.lv*.08)+' sn':Math.round(st.lv)+'%',w,false])}}
+  if(st.spill){E++;notes.unshift('taştı');rows.push(['Taşma','yok','taştı','yanlış',false])}
+  const parts=o.amt.filter(v=>v).length+3+sum(o.gar),acc=Math.max(0,1-E/parts);
+  return {acc,E:Math.round(E*10)/10,rows,note:notes.slice(0,2).join(', ')}}
+/* yapılan içeceği taşınabilir hale getir: [bardak, 8 miktar×10, buz, yöntem, 4 süs, taşma, karışık, çalkalama%] */
+const serMade=st=>[st.cup,...st.amt.map(v=>Math.round(v*10)),Math.min(st.ice,20),st.blended?3:st.shaken?0:st.stirred?1:2,...st.gar,st.spill?1:0,st.mixed?1:0,st.lv==null?-1:Math.round(st.lv)];
+function madeState(a){if(!Array.isArray(a)||a.length!==24||!a.every(v=>Number.isFinite(v)))return null;
+  const st=fresh(Math.max(0,Math.min(3,a[0]|0)));st.amt=a.slice(1,14).map(v=>Math.max(0,Math.min(200,v))/10);
+  POUR.forEach(i=>{if(st.amt[i]>0)st.segs.push({k:i,a:st.amt[i],c:ING[i][1]})});st.ice=Math.max(0,Math.min(20,a[14]|0));
+  const m=a[15]|0;st.shaken=m===0;st.stirred=m===1;st.blended=m===3;st.gar=a.slice(16,21).map(v=>v?1:0);st.spill=!!a[21];st.lv=a[23]>=0?a[23]:null;if(a[22])mixState(st);return st}
+let cmpN=0;
+const vb=st=>{const c=CUPS[st.cup],y=c.top-(st.gar[0]?58:30);return `84 ${y} 242 ${c.bot+16-y}`};
+function compareHTML(o,st,r,who){const n=++cmpN,g=grade(r.acc),bad=r.rows.filter(x=>!x[4]),good=r.rows.filter(x=>x[4]);
+  return `<div class="cmp"><div><div class="lab">Adisyon</div>${(()=>{const so=stateFromOrder(o);return `<svg viewBox="${vb(so)}" role="img" aria-label="Adisyondaki içecek">${cupMarkup(so,'ca'+n)}</svg>`})()}<b>${esc(REC[o.base].name)}</b></div>
+  <div><div class="lab">${esc(who||'Senin bardağın')}</div><svg viewBox="${vb(st)}" role="img" aria-label="Hazırlanan içecek">${cupMarkup(st,'cb'+n)}</svg><b class="g${g[0]}">${g[1]} · %${Math.round(r.acc*100)}</b></div></div>
+  ${bad.length?`<h3 class="dh">Farklar (${bad.length})</h3><ul class="diffs">${bad.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])} → <span class="no">${esc(x[2])}${x[3]?', '+esc(x[3]):''}</span></span></li>`).join('')}</ul><p class="chip" style="margin:6px 0 0">Soldaki adisyon, sağdaki yapılan.</p>`:'<p class="ok" style="text-align:center">Hiç fark yok, kusursuz!</p>'}
+  ${good.length?`<p class="chip" style="margin:8px 0 0">Doğru: ${good.map(x=>'✓ '+esc(x[0])).join(' · ')}</p>`:''}`}
+
+/* ================= oyun akışı ================= */
+let R,cur,timer=null;
+const app=$('app'),hud=$('hud');
+const stop=()=>{clearInterval(timer);timer=null;stopCounter()};
+const GN2=GN;
+const ridOf=S2=>S2.ep+':'+S2.r;
+let ROOM=null,ON={active:false,S:null,last:'',dl:0,sent:{},name:'',joined:false,wk:''},HS=null,htimer=null;
+const enc=o=>[o.base,...o.amt,o.cup,o.ice,o.meth,...o.gar];
+const dec=a=>({base:a[0],amt:a.slice(1,14),cup:a[14],ice:a[15],meth:a[16],gar:a.slice(17,22)});
+const okNum=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+function san(a){if(!Array.isArray(a)||a.length!==22||!okNum(a[0],0,REC.length-1))return null;
+  for(let i=0;i<13;i++)if(!okNum(a[1+i],0,PUMP.includes(i)?3:4))return null;
+  if(!okNum(a[14],0,3)||!okNum(a[15],0,1)||!okNum(a[16],0,3))return null;for(let i=17;i<22;i++)if(!okNum(a[i],0,1))return null;
+  const o=dec(a);if(vol(o)>CUPS[o.cup].cap)return null;return a}
+const cleanName=x=>String(x==null?'':x).replace(/[\u0000-\u001f]/g,'').trim().slice(0,14)||'Oyuncu';
+function readSettings(){const v=(id,a,b,d)=>{const x=parseInt($(id).value);return isNaN(x)?d:Math.max(a,Math.min(b,x))};
+  G.rounds=v('o-r',1,10,3);G.memo=v('o-m',3,30,10);G.make=v('o-k',20,180,60);
+  G.book=$('o-t').checked;G.budget=$('o-b').checked;G.bonus=$('o-s').checked;G.sound=$('o-a').checked;
+  G.names=G.names.map((n,i)=>n.trim()||'Oyuncu '+(i+1))}
+
+function setup(){
+  stop();leaveRoom();hud.textContent='Prototip';
+  app.innerHTML=`<div class="card"><h2 class="title">Sipariş ver, ama dikkat: sana dönebilir</h2>
+  <p class="sub">Her tur herkes menüden bir kahve ya da milkshake seçip istediği kadar değiştirir. Siparişler karıştırılıp dağıtılır, kendi yazdığın da sana gelebilir. Sonra herkes eline gelen siparişi tezgâhta kendi elleriyle hazırlar: espressoyu akıtır, dondurmayı kepçeler, sütü döker, şurubu pompalar.</p>
+  <div class="opts">
+   <label>Tur sayısı<input type="number" id="o-r" min="1" max="10" value="${G.rounds}"></label>
+   <label>Adisyonun görünme süresi (sn)<input type="number" id="o-m" min="3" max="30" value="${G.memo}"></label>
+   <label>Hazırlama süresi (sn)<input type="number" id="o-k" min="20" max="180" value="${G.make}"></label>
+   <label class="check"><input type="checkbox" id="o-t" ${G.book?'checked':''}>Tarif defteri açık</label>
+   <label class="check"><input type="checkbox" id="o-b" ${G.budget?'checked':''}>Jeton bütçesi</label>
+   <label class="check"><input type="checkbox" id="o-s" ${G.bonus?'checked':''}>Sipariş verene bonus</label>
+   <label class="check"><input type="checkbox" id="o-a" ${G.sound?'checked':''}>Ses efektleri</label>
+  </div>
+  <div class="actions"><button class="go" id="online">Online oyna</button><span class="chip">Herkes kendi telefonundan, oda koduyla katılır.</span></div>
+  <div class="actions"><button id="test">Deneme modu</button><span class="chip">Tek başına hızlı dene: içeceği seç, hazırla, farkları gör. Puan sayılmaz.</span></div>
+  <details class="rules" style="margin-top:18px"><summary>Tek telefonda sırayla oyna</summary>
+  <span class="lab">Oyuncular (2–6)</span><div class="pl" id="pl">${G.names.map((n,i)=>`<div><input type="text" maxlength="14" value="${esc(n)}" data-i="${i}" aria-label="Oyuncu ${i+1}"><button data-rm="${i}" aria-label="Sil" ${G.names.length<=2?'disabled':''}>✕</button></div>`).join('')}</div>
+  <div class="actions"><button id="add" ${G.names.length>=6?'disabled':''}>+ Oyuncu ekle</button><button class="go" id="start">Tek telefonda başlat</button></div></details>
+  <details class="rules"><summary>Kurallar ve puanlama</summary>
+  <p><b>Zorluk</b> = içeceğin taban seviyesi (1–3) + değişiklik sayısı. Her ölçü ya da pompa farkı, farklı bardak, buz ya da yöntem, eklenen veya çıkarılan her süs bir değişiklik sayılır. Bütçe açıksa her oyuncunun oyun boyunca tur × 4 jetonu olur, her değişiklik 1 jeton harcar.</p>
+  <p><b>Hazırlama:</b> Adisyon belirlenen süre kadar görünür, sonra gizlenir. Tarif defteri açıksa gizlendikten sonra içeceğin standart tarifi görünür; değişiklikleri hatırlaman gerekir. Sıvılarda ±0,25 ölçü fark kusursuz sayılır; şurup pompaları, dondurma topları ve muz tam sayılmalı. Taşırmak, yanlış bardak, buz, yöntem ya da süs birer hata.</p>
+  <p><b>Puan</b> = zorluk × çarpan. Mükemmel (%95+) ×1.5 · İyi (%80+) ×1 · İdare eder (%60+) ×0.5 · Hatalı 0. Bonus açıksa, siparişin başkası tarafından en az "İyi" yapılırsa sipariş veren zorluğun %30'unu alır.</p>
+  <table><thead><tr><th>İçecek</th><th>Tarif</th><th>Bardak · buz · yöntem · süs</th></tr></thead><tbody>${REC.map(r=>`<tr><td><b>${r.name}</b></td><td>${r.amt.map((v,i)=>v?ING[i][0]+' '+v+' '+unit(i):'').filter(Boolean).join(', ')}</td><td>${CUPS[r.cup].n} · ${ICE[r.ice]} · ${METH[r.meth]}${r.gar.some(Boolean)?' · '+GAR.filter((_,i)=>r.gar[i]).join(', '):''}</td></tr>`).join('')}</tbody></table></details></div>`;
+  const pl=$('pl');
+  pl.oninput=e=>{if(e.target.dataset.i)G.names[+e.target.dataset.i]=e.target.value};
+  pl.onclick=e=>{const r=e.target.closest('[data-rm]');if(r){readSettings();G.names.splice(+r.dataset.rm,1);setup();document.querySelectorAll('.rules')[0].open=true}};
+  $('add').onclick=()=>{readSettings();G.names.push('Oyuncu '+(G.names.length+1));setup();document.querySelectorAll('.rules')[0].open=true};
+  $('start').onclick=()=>{readSettings();snd('pop');R={round:1,score:G.names.map(()=>0),jet:G.names.map(()=>G.rounds*4),orders:[],made:[]};orderTurn()};
+  $('online').onclick=()=>{readSettings();snd('pop');onlineMenu('')};
+  $('test').onclick=()=>{readSettings();snd('pop');testMode()};
+}
+function handoff(name,what,next){
+  stop();app.innerHTML=`<div class="card" style="text-align:center;padding-block:clamp(40px,8vw,90px)"><p class="sub" style="margin-inline:auto">${esc(what)}</p><h2 class="title">Cihazı <span style="color:var(--acc)">${esc(name)}</span> alsın</h2><p class="sub" style="margin-inline:auto">Diğerleri ekrana bakmasın.</p><button class="go" id="ok">Hazırım</button></div>`;
+  $('ok').onclick=next;
+}
+/* ---- Deneme modu: tek kişi, kurulum yok. Adres sonuna #test yazınca direkt açılır ---- */
+function testMode(prev){stop();hud.textContent='Deneme modu';cur=prev?clone(prev):fromRec(Math.floor(Math.random()*REC.length));
+  orderScreen('Deneme modu','Yapmak istediğin içeceği seç, istediğin kadar değiştir, sonra hazırla. Puan sayılmaz.',cur,null,()=>{snd('pop');testMake(clone(cur))});
+  $('ok').textContent='Hazırla';$('ok').insertAdjacentHTML('afterend',`<label class="chip">Ezber <select id="tmemo">${[[0,'yok'],[3,'3 sn'],[5,'5 sn'],[10,'10 sn'],[20,'20 sn']].map(([v,l])=>`<option value="${v}" ${v===TMEMO?'selected':''}>${l}</option>`).join('')}</select></label><button id="tmenu">Ana menü</button>`);
+  $('tmemo').onchange=e=>{TMEMO=+e.target.value};$('tmenu').onclick=setup}
+let TMEMO=3;
+function testMake(o){hud.textContent='Deneme modu';
+  startCounter({order:o,own:false,memo:TMEMO,make:G.make,book:G.book,onDone:r=>{const g=grade(r.acc);
+    app.innerHTML=`<div class="card"><h2 class="title">Deneme sonucu · ${GN[g[0]]}</h2>${compareHTML(o,madeState(r.made),r)}<div class="actions"><button class="go" id="tagain">Aynısını tekrar yap</button><button id="tedit">Siparişi değiştir</button><button id="tmenu">Ana menü</button></div></div>`;
+    $('tagain').onclick=()=>testMake(o);$('tedit').onclick=()=>testMode(o);$('tmenu').onclick=setup}});
+  const bar=document.querySelector('.ctr .bar');if(bar){bar.insertAdjacentHTML('beforeend','<button id="texit" aria-label="Denemeden çık">✕</button>');$('texit').onclick=()=>testMode(o)}}
+const hudSet=t=>hud.textContent=`Tur ${R.round}/${G.rounds} · ${t}`;
+function orderTurn(){
+  const p=R.orders.length;if(p>=G.names.length)return deal();
+  handoff(G.names[p],'Sipariş zamanı',()=>{hudSet('Sipariş: '+G.names[p]);cur=fromRec(Math.floor(Math.random()*REC.length));
+    orderScreen(G.names[p]+', siparişini ver','Bu içeceği herhangi biri hazırlayabilir, sen de.',cur,G.budget?R.jet[p]:null,()=>{if(G.budget)R.jet[p]-=mods(cur);R.orders.push({from:p,o:clone(cur)});snd('pop');orderTurn()})});
+}
+function deal(){const a=G.names.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  R.assign=a;R.made=[];R.prev=[...R.score];hudSet('Adisyonlar dağıtılıyor');dealAnim(G.names,makeTurn)}
+function dealAnim(names,next){
+  stop();const n=names.length;
+  app.innerHTML=`<div class="card"><h2 class="title">Adisyonlar karışıyor</h2><p class="sub">Herkes bir sipariş alacak. Kendi yazdığın da olabilir.</p>
+  <div class="deal" id="dl">${names.map((_,i)=>`<div class="tk sh" style="animation-direction:${i%2?'reverse':'normal'};animation-delay:${i*.04}s;z-index:${i}"></div>`).join('')}<div class="seats">${names.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>
+  ${next?'<div class="actions"><button id="skip">Geç</button></div>':''}</div>`;
+  let gone=false;const go=()=>{if(gone||!next)return;gone=true;next()};if(next)$('skip').onclick=go;
+  for(let i=0;i<6;i++)later(()=>snd('shake'),i*140);
+  later(()=>{const dl=$('dl');if(!dl)return;const tks=dl.querySelectorAll('.tk'),seats=dl.querySelectorAll('.seats span');
+    tks.forEach((k,i)=>{k.classList.remove('sh');const s=seats[i].getBoundingClientRect(),kr=k.getBoundingClientRect();
+      k.style.transitionDelay=i*.16+'s';k.style.transform=`translate(${(s.left+s.width/2-(kr.left+kr.width/2)).toFixed(0)}px,${(s.top-kr.bottom+14).toFixed(0)}px) scale(.55) rotate(${i%2?9:-9}deg)`;
+      later(()=>snd('pop'),800+i*160)})},950);
+  later(go,950+1200+n*160);
+}
+function makeTurn(){
+  const m=R.made.length;if(m>=G.names.length)return results();
+  const ord=R.orders[R.assign[m]],own=ord.from===m;
+  handoff(G.names[m],`Hazırlama zamanı · önce ${G.memo} sn siparişi ezberle, sonra ${G.make} sn hazırla`,()=>{hudSet('Hazırlayan: '+G.names[m]);
+    startCounter({order:ord.o,own,memo:G.memo,make:G.make,book:G.book,onDone:r=>{const d=diff(ord.o),g=grade(r.acc),pts=Math.round(d*g[2]);let bonus=0;R.score[m]+=pts;
+      if(G.bonus&&ord.from!==m&&g[0]>=2){bonus=Math.ceil(d*.3);R.score[ord.from]+=bonus}
+      R.made.push({m,from:ord.from,name:REC[ord.o.base].name,d,e:r.E,acc:r.acc,g,pts,bonus,note:r.note,o:ord.o,made:r.made,rows:r.rows});
+      app.innerHTML=`<div class="card"><h2 class="title">Servis edildi</h2>${compareHTML(ord.o,madeState(r.made),r)}<div class="actions"><button class="go" id="cont">Devam</button></div></div>`;$('cont').onclick=makeTurn}})});
+}
+function boardHTML(pl,useNew){const mx=Math.max(1,...pl.map(p=>p.s)),o=[...pl].sort((a,b)=>b.s-a.s);
+  return `<div class="board">${o.map((x,r)=>`<div><span>${r+1}.</span><span>${esc(x.n)}${x.j!=null?` <span class="chip">· ${x.j} jeton</span>`:''}<div class="w" data-w="${Math.max(3,x.s/mx*100)}" style="width:${Math.max(3,(useNew?x.s:x.ps)/mx*100)}%"></div></span><span>${x.s}</span></div>`).join('')}</div>`}
+function renderResults(title,sub,rows,pl,actions,onCmp){
+  const D=.7,conf=()=>[[-60,-40,'#ff6b57'],[55,-45,'#2f9e6e'],[-50,30,'#ffc94a'],[60,26,'#8fd3ff'],[-10,-55,'#e85a74'],[20,50,'#ffc94a']].map(c=>`<i style="--x:${c[0]}px;--y:${c[1]}px;background:${c[2]}"></i>`).join('');
+  app.innerHTML=`<div class="card"><h2 class="title">${esc(title)}</h2><p class="sub">${esc(sub)}</p>
+  <table class="stack"><thead><tr><th>Hazırlayan</th><th>Sipariş</th><th class="n">Zorluk</th><th class="n">Doğruluk</th><th>Derece</th><th class="n">Puan</th></tr></thead><tbody>
+  ${rows.map((x,i)=>`<tr class="rowin" style="animation-delay:${i*D}s"><td>${esc(x.mk)}</td><td>${esc(x.nm)} · ${esc(x.fr)} ${x.own?'<span class="tag">kendi siparişi</span>':''}${x.nt?`<br><span class="chip">${esc(x.nt)}</span>`:''}${onCmp?`<br><button class="cmpb" data-ci="${i}">Karşılaştır</button>`:''}</td><td class="n">${x.d}</td><td class="n">%${x.a} <span class="chip">(${fmt(x.e)} hata)</span></td><td class="g${x.gl}"><b class="stamp" style="animation-delay:${i*D+.3}s">${GN[x.gl]}${x.gl===3?conf():''}</b></td><td class="n">+<span class="cnt" data-v="${x.pts}" data-t="${(i*D+.5)*1000}">0</span>${x.b?` <span class="chip">(${esc(x.fr)} +${x.b})</span>`:''}</td></tr>`).join('')}
+  </tbody></table><h3 style="margin-bottom:10px">Skor tablosu</h3>${boardHTML(pl,false)}<div class="actions">${actions}</div></div>`;
+  app.querySelectorAll('.cnt').forEach(c=>{const v=+c.dataset.v,t0=+c.dataset.t;later(()=>{snd('stamp');const s=performance.now();const f=n=>{const p=Math.min(1,(n-s)/600);c.textContent=Math.round(v*p);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)},t0)});
+  later(()=>app.querySelectorAll('.board .w').forEach(w=>w.style.width=w.dataset.w+'%'),rows.length*D*1000+300);
+  if(onCmp)app.querySelectorAll('.cmpb').forEach(b=>b.onclick=()=>{const h=onCmp(+b.dataset.ci);if(!h)return;$('ov').innerHTML=`<div class="card">${h}<div class="actions"><button class="go" id="cclose">Kapat</button></div></div>`;$('cclose').onclick=()=>{$('ov').innerHTML=''}});
+}
+const sure=(b,fn,msg)=>{let armed=false;b.onclick=()=>{if(armed)return fn();armed=true;const t=b.textContent;b.textContent=msg||'Emin misin? Tekrar dokun';b.classList.add('warnb');later(()=>{armed=false;b.textContent=t;b.classList.remove('warnb')},3000)}};
+function results(){
+  stop();const last=R.round>=G.rounds;hudSet('Sonuçlar');
+  const rows=R.made.map(x=>({mk:G.names[x.m],nm:x.name,fr:G.names[x.from],own:x.from===x.m,d:x.d,e:x.e,a:Math.round(x.acc*100),gl:x.g[0],pts:x.pts,b:x.bonus,nt:x.note}));
+  const pl=G.names.map((n,i)=>({n,s:R.score[i],ps:R.prev[i],j:G.budget?R.jet[i]:null}));
+  renderResults(last?'Oyun bitti: '+G.names[R.score.indexOf(Math.max(...R.score))]+' kazandı':R.round+'. tur sonuçları',
+    rows.some(r=>r.own)?'Bu tur birileri kendi siparişini hazırladı.':'Bu tur kimse kendi siparişine denk gelmedi.',rows,pl,
+    last?'<button class="go" id="again">Yeniden oyna</button><button id="set">Lobiye dön</button>':'<button class="go" id="next">Sonraki tur</button><button id="set">Lobiye dön</button>',
+    i=>{const x=R.made[i];return x?`<p class="chip" style="margin:0">${esc(G.names[x.m])}, ${esc(G.names[x.from])} için hazırladı</p>`+compareHTML(x.o,madeState(x.made),{acc:x.acc,rows:x.rows},G.names[x.m]+' yaptı'):''});
+  if(last){$('again').onclick=()=>{R={round:1,score:G.names.map(()=>0),jet:G.names.map(()=>G.rounds*4),orders:[],made:[]};orderTurn()};$('set').onclick=setup}
+  else{$('next').onclick=()=>{R.round++;R.orders=[];orderTurn()};sure($('set'),setup,'Oyun bitecek. Emin misin?')}
+}
+
+/* ================= PeerJS bağlantısı ================= */
+const PEER_URLS=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
+function loadPeerJS(){return new Promise((res,rej)=>{if(window.Peer)return res();let i=0;const next=()=>{if(i>=PEER_URLS.length)return rej(new Error('load'));const s=document.createElement('script');s.src=PEER_URLS[i++];s.onload=()=>window.Peer?res():next();s.onerror=next;document.head.appendChild(s)};next()})}
+const CODE_CH='ABCDEFGHJKLMNPRSTUVYZ';
+const newCode=()=>Array.from({length:5},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
+function makeRoom(isHost,code){return new Promise((resolve,reject)=>{
+  const subs={},pcb=[];let pmap={},me=null,conns=[],hostConn=null,settled=false,cache=[];
+  const snap=()=>Object.entries(pmap).map(([k,v])=>({peer:k,isMe:k===me,sameTab:k===me,kind:'viewer',presence:v||{}}));
+  const notify=j=>{cache=snap();pcb.forEach(f=>{try{f({peers:cache,joined:j||[]})}catch(_){}})};
+  const deliver=(topic,data,from)=>{(subs[topic]||[]).forEach(f=>{try{f({topic,data,peer:from,isMe:from===me})}catch(_){}})};
+  const bcast=m=>conns.forEach(c=>{if(c.open)try{c.send(m)}catch(_){}});
+  const sendPeers=()=>bcast({t:'peers',m:pmap});
+  const peer=isHost?new Peer('bariska-'+code,{debug:0}):new Peer({debug:0});
+  const Rm={isHost,code,onLost:null,
+    emit:async(topic,data)=>{if(!isHost){const e=new Error('np');e.code='not_permitted';throw e}const d=JSON.parse(JSON.stringify(data));bcast({t:'ev',topic,data:d,k:me});deliver(topic,d,me)},
+    on:(t,f)=>{(subs[t]=subs[t]||[]).push(f)},
+    presence:async patch=>{const n={...(pmap[me]||{})};for(const k in patch){if(patch[k]===null)delete n[k];else n[k]=patch[k]}pmap[me]=n;notify();if(isHost)sendPeers();else if(hostConn&&hostConn.open)hostConn.send({t:'pres',p:n})},
+    peers:()=>cache,
+    onPeers:f=>{pcb.push(f);later(()=>{try{f({peers:cache,joined:cache})}catch(_){}},0)},
+    close:()=>{settled=true;Rm.onLost=null;try{peer.destroy()}catch(_){}}};
+  const ok=()=>{if(!settled){settled=true;resolve(Rm)}};
+  const fail=e=>{if(!settled){settled=true;try{peer.destroy()}catch(_){}reject(e)}};
+  const to=later(()=>fail({type:'timeout'}),15000);
+  peer.on('error',e=>{if(!settled){clearTimeout(to);fail(e)}else if(Rm.onLost&&!isHost&&e&&e.type==='network')Rm.onLost()});
+  peer.on('open',id=>{me=id;pmap[me]={};cache=snap();
+    if(isHost){clearTimeout(to);ok();
+      peer.on('connection',c=>{
+        c.on('open',()=>{conns.push(c);pmap[c.peer]=pmap[c.peer]||{};notify([c.peer]);sendPeers()});
+        c.on('data',m=>{if(m&&m.t==='pres'&&m.p&&typeof m.p==='object'&&!Array.isArray(m.p)&&JSON.stringify(m.p).length<4096){pmap[c.peer]=m.p;notify();sendPeers()}});
+        c.on('close',()=>{conns=conns.filter(x=>x!==c);delete pmap[c.peer];notify();sendPeers()})});
+    }else{
+      const c=peer.connect('bariska-'+code,{reliable:true,serialization:'json'});hostConn=c;
+      c.on('open',()=>{clearTimeout(to);ok();c.send({t:'pres',p:pmap[me]})});
+      c.on('data',m=>{if(!m||typeof m!=='object')return;
+        if(m.t==='peers'&&m.m&&typeof m.m==='object'){const mine=pmap[me];pmap={...m.m};pmap[me]=mine;notify([])}
+        else if(m.t==='ev'&&typeof m.topic==='string')deliver(m.topic,m.data,m.k)});
+      c.on('close',()=>{if(Rm.onLost)Rm.onLost()});
+    }});
+});}
+function leaveRoom(){if(HS){HS=null;clearInterval(htimer)}if(ROOM){ROOM.close();ROOM=null}ON={active:false,S:null,last:'',dl:0,sent:{},name:ON.name,joined:false,wk:''}}
+function onlineMenu(pref){
+  stop();hud.textContent='Online';
+  app.innerHTML=`<div class="card"><h2 class="title">Online oyna</h2>
+  <p class="sub">Herkes kendi telefonundan oynar. Biri masayı açar ve oda kodunu paylaşır, diğerleri o kodla katılır. Hesap gerekmez.</p>
+  <div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+   <div><span class="lab">Oyunu ben yöneteceğim</span><button class="go" id="mk" style="width:100%">Masa aç</button></div>
+   <div><span class="lab">Bir masaya katıl</span><div style="display:flex;gap:8px"><input type="text" id="cd" maxlength="5" placeholder="Oda kodu" value="${esc(pref||'')}" autocapitalize="characters" autocomplete="off" aria-label="Oda kodu" style="text-transform:uppercase;letter-spacing:.15em"><button class="go" id="jo">Katıl</button></div></div>
+  </div><p class="warn" id="ow" aria-live="polite"></p>
+  <div class="actions"><button id="back">Geri</button></div>
+  <p class="chip">İpucu: Herkes aynı Wi-Fi ağına bağlıysa bağlantı en sorunsuz şekilde kurulur.</p></div>`;
+  const ow=$('ow'),busy=b=>{$('mk').disabled=b;$('jo').disabled=b};
+  $('back').onclick=setup;
+  $('mk').onclick=async()=>{busy(true);ow.textContent='Masa açılıyor…';
+    try{await loadPeerJS();let r=null,last=null;for(let k=0;k<3&&!r;k++){try{r=await makeRoom(true,newCode())}catch(e){last=e;if(!e||e.type!=='unavailable-id')break}}
+      if(!r)throw last||{};ROOM=r;initOnline();lobby()}
+    catch(e){busy(false);ow.textContent=e&&e.message==='load'?'Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.':'Masa açılamadı. Biraz sonra tekrar dene.'}};
+  $('jo').onclick=async()=>{const code=$('cd').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+    if(code.length!==5){ow.textContent='Oda kodu 5 harften oluşur.';return}
+    busy(true);ow.textContent='Masaya bağlanılıyor…';
+    try{await loadPeerJS();ROOM=await makeRoom(false,code);
+      ROOM.onLost=()=>{leaveRoom();stop();app.innerHTML=`<div class="card" style="text-align:center"><h2 class="title">Masayla bağlantı koptu</h2><p class="sub" style="margin-inline:auto">Masayı açan kişinin sayfası kapanmış ya da bağlantı kesilmiş olabilir.</p><button class="go" id="bk">Başa dön</button></div>`;$('bk').onclick=setup};
+      initOnline();lobby()}
+    catch(e){busy(false);ow.textContent=e&&e.message==='load'?'Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.':e&&e.type==='peer-unavailable'?'Bu kodla açık bir masa bulunamadı. Kodu kontrol et.':'Masaya bağlanılamadı. Aynı Wi-Fi ağında olmayı dene.'}};
+  $('cd').onkeydown=e=>{if(e.key==='Enter')$('jo').click()};
+}
+const myPeer=()=>{const p=ROOM&&ROOM.peers().find(x=>x.isMe);return p?p.peer:null};
+const presOf=k=>{const p=ROOM.peers().find(x=>x.peer===k);return p&&p.presence?p.presence:{}};
+function initOnline(){ROOM.on('st',m=>applyState(m.data));ROOM.onPeers(ch=>{renderWho();updateWaiting();if(HS&&ch.joined.length)hostEmit()})}
+function lobby(){
+  stop();ON.active=true;hud.textContent='Online lobi';
+  app.innerHTML=`<div class="card"><h2 class="title">Online masa</h2>
+  ${ROOM.isHost?`<div class="ticket" style="text-align:center;margin-bottom:18px"><div class="chip" style="color:#6a5a4a">Oda kodu</div><div style="font-family:Fredoka,sans-serif;font-size:clamp(40px,9vw,64px);letter-spacing:.18em;line-height:1.1">${ROOM.code}</div><div class="actions" style="justify-content:center;margin-top:8px"><button id="cp" style="color:#1a1410;background:#fff">Davet linkini kopyala</button></div></div>`:''}
+  <p class="sub">${ROOM.isHost?'Arkadaşların sayfayı açıp "Online oyna"ya bassın ve bu kodu girsin. Herkes adını yazıp masaya otursun, sen de otur, sonra oyunu başlat.':'Adını yazıp masaya otur. Oyunu masayı açan kişi başlatacak.'}</p>
+  <div class="pl"><div><input type="text" id="nm" maxlength="14" placeholder="Adın" value="${esc(ON.name)}" aria-label="Adın"><button class="go" id="jn">${ON.joined?'Adı güncelle':'Masaya otur'}</button></div></div>
+  <span class="lab">Masadakiler</span><div id="who" class="seats" style="position:static;justify-content:flex-start;margin-bottom:8px"></div>
+  <div class="actions">${ROOM.isHost?'<button class="go" id="hs">Oyunu başlat</button>':''}<button id="back">Masadan ayrıl</button><span class="warn" id="hw" aria-live="polite"></span></div>
+  <p class="chip">Tur sayısı, süreler ve kurallar, masayı açan kişinin başlangıç ekranında seçtikleriyle oynanır.</p></div>`;
+  const nm=$('nm');
+  $('jn').onclick=()=>{const n=cleanName(nm.value);ON.name=n;ON.joined=true;ROOM.presence({nm:n,j:1}).catch(()=>{});$('jn').textContent='Adı güncelle';snd('pop')};
+  if(ROOM.isHost){$('hs').onclick=hostStart;
+    $('cp').onclick=()=>{const link=location.href.split('#')[0]+'#'+ROOM.code,b=$('cp');try{navigator.clipboard.writeText(link).then(()=>{b.textContent='Kopyalandı'},()=>{b.textContent=link})}catch(_){b.textContent=link}}}
+  $('back').onclick=setup;renderWho();
+}
+function renderWho(){const w=$('who');if(!w)return;const me=myPeer();const ps=ROOM.peers().filter(p=>p.presence&&p.presence.j);
+  w.innerHTML=ps.length?ps.map(p=>`<span>${esc(cleanName(p.presence.nm))}${p.peer===me?' (sen)':''}</span>`).join(''):'<span class="chip" style="border:0;background:none">Henüz kimse oturmadı</span>'}
+function hostPayload(){const o={};for(const k in HS)if(k!=='dl'&&k!=='le')o[k]=HS[k];o.left=Math.max(0,Math.round((HS.dl-Date.now())/1000));return o}
+function hostEmit(){if(!HS)return;HS.le=Date.now();ROOM.emit('st',hostPayload()).catch(()=>{})}
+function setPh(ph,secs){HS.ph=ph;HS.dl=Date.now()+secs*1000;hostEmit()}
+function hostStart(){const ps=ROOM.peers().filter(p=>p.presence&&p.presence.j).slice(0,8),w=$('hw');
+  if(ps.length<2){if(w)w.textContent='En az 2 kişi masaya oturmalı.';return}
+  HS={ep:Date.now(),ph:'order',r:1,R:G.rounds,set:{memo:G.memo,make:G.make,budget:G.budget,bonus:G.bonus,book:G.book},
+    p:ps.map(p=>({k:p.peer,n:cleanName(p.presence.nm),j:G.rounds*4,s:0,ps:0})),as:null,res:null,fin:false,dl:Date.now()+90000,le:0};
+  clearInterval(htimer);htimer=setInterval(hostTick,1000);hostEmit()}
+function hostTick(){if(!HS)return;const now=Date.now(),P=HS.p,rid=ridOf(HS);
+  if(HS.ph==='order'){const subs=P.map(p=>{const s=presOf(p.k).sub;return Array.isArray(s)&&s[0]===rid?san(s[1]):null});
+    if(subs.every(Boolean)||now>HS.dl){
+      const orders=P.map((p,i)=>{let o=subs[i]?dec(subs[i]):fromRec(Math.floor(Math.random()*REC.length));if(HS.set.budget){if(mods(o)>p.j)o=fromRec(o.base);p.j-=mods(o)}return{f:p.k,o}});
+      const a=P.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+      HS.as={};P.forEach((p,i)=>{HS.as[p.k]=[orders[a[i]].f,enc(orders[a[i]].o)]});HS.res=null;return setPh('deal',4)}}
+  else if(HS.ph==='deal'&&now>HS.dl)return setPh('play',HS.set.make+HS.set.memo+20);
+  else if(HS.ph==='play'){const mades=P.map(p=>{const m=presOf(p.k).made;return Array.isArray(m)&&m[0]===rid?m:null});
+    if(mades.every(Boolean)||now>HS.dl){P.forEach(p=>p.ps=p.s);
+      HS.res=P.map((p,i)=>{const A=HS.as[p.k],o=dec(A[1]),m=mades[i],acc=m?Math.max(0,Math.min(100,+m[1]||0))/100:0,g=grade(acc),d=diff(o),pts=Math.round(d*g[2]);p.s+=pts;let b=0;
+        if(HS.set.bonus&&A[0]!==p.k&&g[0]>=2){const fp=P.find(q=>q.k===A[0]);if(fp){b=Math.ceil(d*.3);fp.s+=b}}
+        return{m:p.k,f:A[0],nm:REC[o.base].name,d,e:m?Math.max(0,+m[2]||0):0,a:Math.round(acc*100),gl:g[0],pts,b,nt:m?String(m[3]||'').slice(0,40):'süre doldu',oa:A[1],ma:m&&madeState(m[4])?m[4]:null}});
+      HS.fin=HS.r>=HS.R;return setPh('results',0)}}
+  if(now-HS.le>3000)hostEmit()}
+function hostNext(){if(!HS)return;if(HS.fin)return hostStart();HS.r++;HS.as=null;HS.res=null;setPh('order',90)}
+function applyState(S2){if(!S2||typeof S2!=='object'||!Array.isArray(S2.p)||!S2.set)return;if(ON.S&&S2.ep<ON.S.ep)return;
+  ON.S=S2;if(!ON.active)return;G.book=!!S2.set.book;G.memo=+S2.set.memo||10;G.make=+S2.set.make||60;G.budget=!!S2.set.budget;
+  const key=S2.ep+'|'+S2.ph+'|'+S2.r;if(key===ON.last)return updateWaiting();ON.last=key;ON.dl=Date.now()+(+S2.left||0)*1000;renderPhase(S2)}
+const nameOf=(S2,k)=>{const p=S2.p.find(x=>x.k===k);return p?cleanName(p.n):'?'};
+function renderPhase(S2){const me=myPeer(),pl=S2.p.find(p=>p.k===me),rid=ridOf(S2);
+  hud.textContent=`Online · Tur ${S2.r}/${S2.R}`;
+  if(S2.ph==='lobby')return lobby();
+  if(S2.ph==='results')return onlineResults(S2);
+  if(!pl)return waiting('Oyun sürüyor','Bu oyunda masada değilsin. Bir sonraki oyunda katılabilirsin.','');
+  if(S2.ph==='order'){if(ON.sent['o'+rid])return waiting('Siparişin verildi','Diğerlerinin siparişi bekleniyor.','sub');return onlineOrder(S2,pl)}
+  if(S2.ph==='deal')return dealAnim(S2.p.map(p=>cleanName(p.n)),null);
+  if(S2.ph==='play'){if(ON.sent['m'+rid])return waiting('Servis edildi','Diğerleri hâlâ hazırlıyor.','made');
+    const A=S2.as&&S2.as[me],arr=A&&san(A[1]);if(!arr)return waiting('Bekle','Sipariş bulunamadı.','');
+    return startCounter({order:dec(arr),own:A[0]===me,memo:G.memo,make:G.make,book:G.book,onDone:r=>{if(ON.sent['m'+rid])return;ON.sent['m'+rid]=1;
+      ROOM.presence({made:[rid,Math.round(r.acc*1000)/10,r.E,r.note.slice(0,40),r.made]}).catch(()=>{});snd('pop');
+      if(ON.last===S2.ep+'|play|'+S2.r)waiting('Servis edildi','Diğerleri hâlâ hazırlıyor.','made',compareHTML(dec(arr),madeState(r.made),r))}})}}
+function onlineOrder(S2,pl){stop();cur=fromRec(Math.floor(Math.random()*REC.length));const rid=ridOf(S2);
+  const send=()=>{if(ON.sent['o'+rid])return;if(S2.set.budget&&mods(cur)>pl.j)Object.assign(cur,fromRec(cur.base));ON.sent['o'+rid]=1;stop();
+    ROOM.presence({sub:[rid,enc(cur)]}).catch(()=>{});snd('pop');if(ON.last===S2.ep+'|order|'+S2.r)waiting('Siparişin verildi','Diğerlerinin siparişi bekleniyor.','sub')};
+  orderScreen(cleanName(pl.n)+', siparişini ver','Herkes aynı anda sipariş veriyor. Bu içeceği masadaki herhangi biri hazırlayabilir, sen de.',cur,S2.set.budget?pl.j:null,send,true);
+  const tick=()=>{const k=Math.max(0,Math.ceil((ON.dl-Date.now())/1000)),t=$('t');if(t){t.textContent=k;t.classList.toggle('low',k<=5)}if(k<=0){clearInterval(timer);send()}};
+  timer=setInterval(tick,250);tick()}
+function waiting(title,sub,wk,extra){stop();ON.wk=wk;
+  app.innerHTML=`<div class="card" style="text-align:center;padding-block:clamp(30px,6vw,70px)"><h2 class="title">${esc(title)}</h2><p class="sub" style="margin-inline:auto">${esc(sub)}</p>
+  ${wk?'<div id="wl" class="seats" style="position:static;justify-content:center"></div><p class="chip" style="margin-top:14px">Kalan süre: <span id="t"></span> sn</p>':''}${extra?`<div style="text-align:left;max-width:520px;margin:0 auto">${extra}</div>`:''}</div>`;
+  if(wk){updateWaiting();const f=()=>{const t=$('t');if(t)t.textContent=Math.max(0,Math.ceil((ON.dl-Date.now())/1000))};f();timer=setInterval(f,500)}}
+function updateWaiting(){const wl=$('wl'),S2=ON.S;if(!wl||!S2||!ON.wk)return;const rid=ridOf(S2);
+  wl.innerHTML=S2.p.map(p=>{const v=presOf(p.k)[ON.wk],done=Array.isArray(v)&&v[0]===rid;return`<span style="${done?'':'opacity:.45'}">${done?'✓ ':''}${esc(cleanName(p.n))}</span>`}).join('')}
+function onlineResults(S2){stop();const res=Array.isArray(S2.res)?S2.res:[];
+  const rows=res.map(x=>({mk:nameOf(S2,x.m),nm:String(x.nm||''),fr:nameOf(S2,x.f),own:x.f===x.m,d:+x.d||0,e:+x.e||0,a:+x.a||0,gl:Math.max(0,Math.min(3,+x.gl||0)),pts:+x.pts||0,b:+x.b||0,nt:String(x.nt||'')}));
+  const pl=S2.p.map(p=>({n:cleanName(p.n),s:+p.s||0,ps:+p.ps||0,j:S2.set.budget?+p.j||0:null})),top=[...pl].sort((a,b)=>b.s-a.s)[0];
+  renderResults(S2.fin?'Oyun bitti: '+(top?top.n:'')+' kazandı':S2.r+'. tur sonuçları',rows.some(r=>r.own)?'Bu tur birileri kendi siparişini hazırladı.':'Bu tur kimse kendi siparişine denk gelmedi.',rows,pl,
+    HS?`<button class="go" id="hnx">${S2.fin?'Yeni oyun':'Sonraki tur'}</button><button id="lb">Lobiye dön</button>`:'<span class="chip">Sıradaki turu masayı açan kişi başlatacak.</span><button id="lb">Lobiye dön</button>',
+    i=>{const x=res[i],oa=x&&san(x.oa),st=x&&madeState(x.ma);if(!oa)return'';const o=dec(oa);if(!st)return`<p class="sub">${esc(nameOf(S2,x.m))} süre dolmadan servis etmedi.</p>`;const r={acc:(+x.a||0)/100,rows:scoreMade(o,st).rows};return `<p class="chip" style="margin:0">${esc(nameOf(S2,x.m))}, ${esc(nameOf(S2,x.f))} için hazırladı</p>`+compareHTML(o,st,r,nameOf(S2,x.m)+' yaptı')});
+  if(HS)$('hnx').onclick=hostNext;const toLobby=()=>{if(HS){HS.ph='lobby';hostEmit();HS=null;clearInterval(htimer)}ON.last='';ON.active=true;lobby()};
+  if(HS&&!S2.fin)sure($('lb'),toLobby,'Herkes lobiye döner. Emin misin?');else $('lb').onclick=toLobby}
+
+setup();
+{const m=/^#([A-Za-z]{5})$/.exec(location.hash);if(m)onlineMenu(m[1].toUpperCase());else if(/^#(test|deneme)$/i.test(location.hash))testMode()}
+}
+</script>
+</body>
+</html>
