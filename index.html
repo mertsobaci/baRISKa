@@ -68,8 +68,8 @@ main{max-width:1160px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,14px)}
 <div id="ov"></div>
 <style>
 /* ---------- uygulama iskeleti: ana menü ve ekranlar ---------- */
-.homewrap{position:fixed;inset:0;background:#5BC8F5;display:grid;place-items:center;overflow:hidden;z-index:5}
-.homebox{width:390px;height:844px;flex:none;transform:scale(var(--hs,1));transform-origin:center}
+.homewrap{position:fixed;inset:0;background:#5BC8F5;overflow:hidden;z-index:5}
+.homebox{position:absolute;left:50%;top:50%;width:390px;height:844px;transform:translate(-50%,-50%) scale(var(--hs,1));transform-origin:center}
 .homebox button:active{transform:translateY(4px)}
 
 
