@@ -6,14 +6,14 @@
 <title>Bariska</title>
 <meta name="description" content="Bariska: sipariş ver, ama dikkat, sana dönebilir. Arkadaşlarla oynanan kahve parti oyunu prototipi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&family=Fraunces:ital,opsz,wght@1,9..144,800&family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sıcak kafe, oyunbaz, biraz kumar gerginliği
    IDEA: kahve barı tezgâhı; adisyon fişi, elle dökülen içecekler
    PICTURE: düz vektör tezgâh ve dolan bardak
    COLOUR and TYPE: espresso zemin, köpük beyazı, mandalina vurgu; Fredoka + Nunito
    LAYOUT: ince başlık, ekranlar ortada; hazırlarken tezgâh tüm ekranı doldurur */
-:root{color-scheme:light dark;--bg:light-dark(#f4ebe1,#1f130e);--panel:light-dark(#fffaf4,#2e1d15);--ink:light-dark(#2a1810,#f6ede4);--mute:light-dark(#7a5d4b,#c3a894);--acc:#ff7a2f;--acc2:light-dark(#8a4b2a,#e0b48c);--line:light-dark(#e3d3c2,#4a3226);--bad:#e0464b;--good:#2f9e6e}
+:root{color-scheme:light;--bg:#F4EADB;--panel:#FFFBF4;--ink:#4A2F24;--mute:#7A5A48;--acc:#A23B4E;--acc2:#5F7F6A;--sage:#9DBFA8;--ol:#4A2F24;--line:#E3D2BD;--bad:#C2413A;--good:#2F8A5E}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -21,7 +21,7 @@ h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wr
 button{font:inherit;cursor:pointer;border-radius:12px;min-height:44px;padding:8px 14px;color:inherit;background:var(--panel);border:1.5px solid var(--line)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.4;cursor:not-allowed}
-.go{background:var(--acc);border-color:var(--acc);color:#1f130e;font-weight:800;font-family:Fredoka,sans-serif;font-size:18px;padding:10px 22px}
+.go{background:var(--acc);border-color:var(--acc);color:#FFFBF4;font-weight:800;font-family:Fredoka,sans-serif;font-size:18px;padding:10px 22px}
 input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -29,7 +29,7 @@ input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:44px;
 <body>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1.5px solid var(--line)}
-header h1{font-size:28px;letter-spacing:.01em}header h1 span{color:var(--acc)}
+header h1{font-size:28px;letter-spacing:-.5px;font-family:Fraunces,serif;font-style:italic;font-weight:800}header h1 span{color:var(--acc)}
 .chip{font-size:14px;color:var(--mute);font-weight:600}
 main{max-width:1160px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,14px)}
 .stage{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
@@ -67,6 +67,39 @@ main{max-width:1160px;margin:0 auto;padding:clamp(14px,3vw,36px) max(4vw,14px)}
 <main id="app"></main>
 <div id="ov"></div>
 <style>
+/* ---------- uygulama iskeleti: ana menü ve ekranlar ---------- */
+body.homeview header{display:none}
+#app>*{animation:enter .28s ease both}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+.home{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:16px;min-height:calc(100dvh - 2*clamp(14px,3vw,36px))}
+.home .top{position:relative;display:flex;justify-content:center;align-items:center;min-height:56px}
+.logo{font-family:Fraunces,serif;font-style:italic;font-weight:800;font-size:44px;letter-spacing:-1px;line-height:1;margin:0}.logo span{color:var(--acc)}
+.beans{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:5px;background:var(--panel);border:2px solid var(--ol);border-radius:999px;padding:3px 10px 3px 6px;font-weight:900;font-size:14px}
+.hero{position:relative;height:clamp(300px,48dvh,400px);border-radius:30px;border:3px solid var(--ol);overflow:hidden;background:#F6DCD6 radial-gradient(#EFC9C2 2.5px,transparent 3px) 0 0/26px 26px}
+.hero .ctrf{position:absolute;left:0;right:0;bottom:0;height:29%;z-index:2;background:#C99A72;border-top:3px solid var(--ol)}
+.hero .ctrf:before{content:"";display:block;height:16px;background:#E8D3B5;border-bottom:3px solid var(--ol)}
+.big{display:block;width:100%;border:3px solid var(--ol);border-radius:22px;font-family:'Lilita One',sans-serif;letter-spacing:2px;box-shadow:0 6px 0 var(--ol);transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ol)}
+.big.p{background:var(--acc);color:#FFFBF4;font-size:32px;min-height:72px}
+.big.s{background:var(--sage);color:#2E1D16;font-size:28px;min-height:62px}
+.big.w{background:var(--panel);color:var(--ink);font-size:22px;min-height:58px}
+.big small{display:block;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;letter-spacing:0;opacity:.85;margin-top:2px}
+.tabs{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;font-weight:900;border:2px solid var(--ol);border-radius:14px;padding:6px 0}
+.linkb{background:none;border:0;font-weight:900;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:40px}
+.scr{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.scr .hd{display:flex;align-items:center;gap:10px}.scr .hd h2{font-family:'Lilita One',sans-serif;font-weight:400;font-size:30px;letter-spacing:1px}
+.code{font-family:'Lilita One',sans-serif;font-size:40px;letter-spacing:.3em;text-align:center;text-transform:uppercase;min-height:76px!important;border:3px solid var(--ol)!important;border-radius:20px!important;background:var(--panel)!important}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ol);color:#FFFBF4;padding:10px 18px;border-radius:999px;font-weight:800;z-index:90;animation:enter .2s ease}
+@keyframes peek{0%,10%{transform:translateY(105%)}22%{transform:translateY(-4%)}28%,36%{transform:translateY(0) rotate(0)}46%{transform:translateY(0) rotate(-7deg)}58%{transform:translateY(0) rotate(7deg)}68%,82%{transform:translateY(0) rotate(0)}94%,100%{transform:translateY(105%)}}
+@keyframes blink{0%,44%,48%,90%,94%,100%{transform:scaleY(1)}46%,92%{transform:scaleY(.1)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-2deg)}}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-12px)}}
+.peek{animation:peek 5s ease-in-out infinite;transform-origin:50% 100%}.blink{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}
+.bob{animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}.bob2{animation:bob 2.6s ease-in-out 1.3s infinite;transform-origin:50% 100%}
+.steam{animation:steam 2.4s ease-in-out infinite}.steam2{animation:steam 2.4s ease-in-out 1.2s infinite}
+@media (prefers-reduced-motion:reduce){.peek,.blink,.bob,.bob2,.steam,.steam2,#app>*{animation:none}}
+
 /* hazırlama ekranı: tüm ekran */
 body.fit{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 body.fit main{flex:1;min-height:0;width:100%;max-width:980px;padding:6px 8px;display:flex;flex-direction:column}
@@ -468,7 +501,7 @@ function compareHTML(o,st,r,who){const n=++cmpN,g=grade(r.acc),bad=r.rows.filter
 /* ================= oyun akışı ================= */
 let R,cur,timer=null;
 const app=$('app'),hud=$('hud');
-const stop=()=>{clearInterval(timer);timer=null;stopCounter()};
+const stop=()=>{clearInterval(timer);timer=null;stopCounter();document.body.classList.remove('homeview')};
 const GN2=GN;
 const ridOf=S2=>S2.ep+':'+S2.r;
 let ROOM=null,ON={active:false,S:null,last:'',dl:0,sent:{},name:'',joined:false,wk:''},HS=null,htimer=null;
@@ -480,41 +513,93 @@ function san(a){if(!Array.isArray(a)||a.length!==22||!okNum(a[0],0,REC.length-1)
   if(!okNum(a[14],0,3)||!okNum(a[15],0,1)||!okNum(a[16],0,3))return null;for(let i=17;i<22;i++)if(!okNum(a[i],0,1))return null;
   const o=dec(a);if(vol(o)>CUPS[o.cup].cap)return null;return a}
 const cleanName=x=>String(x==null?'':x).replace(/[\u0000-\u001f]/g,'').trim().slice(0,14)||'Oyuncu';
-function readSettings(){const v=(id,a,b,d)=>{const x=parseInt($(id).value);return isNaN(x)?d:Math.max(a,Math.min(b,x))};
-  G.rounds=v('o-r',1,10,3);G.memo=v('o-m',3,30,10);G.make=v('o-k',20,180,60);
-  G.book=$('o-t').checked;G.budget=$('o-b').checked;G.bonus=$('o-s').checked;G.sound=$('o-a').checked;
-  G.names=G.names.map((n,i)=>n.trim()||'Oyuncu '+(i+1))}
+function readSettings(){const v=(id,a,b,d)=>{const e=$(id);if(!e)return d;const x=parseInt(e.value);return isNaN(x)?d:Math.max(a,Math.min(b,x))},c=(id,d)=>{const e=$(id);return e?e.checked:d};
+  G.rounds=v('o-r',1,10,G.rounds);G.memo=v('o-m',3,30,G.memo);G.make=v('o-k',20,180,G.make);
+  G.book=c('o-t',G.book);G.budget=c('o-b',G.budget);G.bonus=c('o-s',G.bonus);G.sound=c('o-a',G.sound);
+  G.names=G.names.map((n,i)=>n.trim()||'Oyuncu '+(i+1));saveG()}
+function saveG(){try{localStorage.setItem('bariska.g',JSON.stringify({rounds:G.rounds,memo:G.memo,make:G.make,book:G.book,budget:G.budget,bonus:G.bonus,sound:G.sound,names:G.names,name:ON&&ON.name}))}catch(e){}}
+function loadG(){try{const o=JSON.parse(localStorage.getItem('bariska.g')||'null');if(!o)return;for(const k of ['rounds','memo','make','book','budget','bonus','sound'])if(o[k]!=null)G[k]=o[k];if(Array.isArray(o.names)&&o.names.length>=2)G.names=o.names.slice(0,6).map(String);if(o.name&&ON)ON.name=String(o.name).slice(0,14)}catch(e){}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+const ICO={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',bag:'<path d="M4 9h16l-1.5 11h-13z"/><path d="M8 9a4 4 0 0 1 8 0"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',back:'<path d="M15 5l-7 7 7 7"/>'};
+const ico=(k,n=20)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const HERO=`<div class="hero">
+ <svg class="peek" style="position:absolute;left:50%;margin-left:-60px;bottom:25%;width:120px;height:160px;z-index:1" viewBox="0 0 120 160" role="img" aria-label="Tezgâhın arkasından bakan kahve çekirdeği karakteri"><ellipse cx="60" cy="88" rx="50" ry="66" fill="#8A5A3C" stroke="#4A2F24" stroke-width="4"/><path d="M60 26 C44 60 76 104 60 150" stroke="#6E4630" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="44" rx="12" ry="7" fill="#A9714E" opacity=".7"/><g class="blink"><ellipse cx="40" cy="78" rx="11" ry="13" fill="#FFFBF4" stroke="#4A2F24" stroke-width="3"/><ellipse cx="80" cy="78" rx="11" ry="13" fill="#FFFBF4" stroke="#4A2F24" stroke-width="3"/><circle cx="42" cy="81" r="6" fill="#2E1D16"/><circle cx="82" cy="81" r="6" fill="#2E1D16"/><circle cx="44" cy="78" r="2" fill="#fff"/><circle cx="84" cy="78" r="2" fill="#fff"/></g><ellipse cx="28" cy="100" rx="8" ry="5" fill="#E3A9A4"/><ellipse cx="92" cy="100" rx="8" ry="5" fill="#E3A9A4"/><path d="M52 102 q8 8 16 0" stroke="#2E1D16" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="20" cy="130" rx="13" ry="9" fill="#8A5A3C" stroke="#4A2F24" stroke-width="3.5"/><ellipse cx="100" cy="130" rx="13" ry="9" fill="#8A5A3C" stroke="#4A2F24" stroke-width="3.5"/></svg>
+ <div class="ctrf"></div>
+ <svg class="bob" style="position:absolute;left:3%;bottom:24%;width:140px;height:150px;z-index:3" viewBox="0 0 140 150" role="img" aria-label="Gülümseyen kahve fincanı"><path class="steam" d="M52 34 q-10 -12 0 -24 q10 -10 0 -22" stroke="#B9A79C" stroke-width="5" fill="none" stroke-linecap="round"/><path class="steam2" d="M78 36 q-10 -12 0 -24 q10 -10 0 -22" stroke="#B9A79C" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="140" rx="58" ry="9" fill="#FFFBF4" stroke="#6B4A3A" stroke-width="3.5"/><path d="M106 70 q30 -2 28 24 q-2 22 -32 22" stroke="#6B4A3A" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M106 70 q30 -2 28 24 q-2 22 -32 22" stroke="#FFFBF4" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 50 h104 l-10 72 q-42 18 -84 0 z" fill="#FFFBF4" stroke="#6B4A3A" stroke-width="4" stroke-linejoin="round"/><ellipse cx="66" cy="50" rx="52" ry="11" fill="#A9714E" stroke="#6B4A3A" stroke-width="4"/><path d="M58 48 q8 -8 8 2 q0 -10 8 -2 q0 6 -8 9 q-8 -3 -8 -9 z" fill="#FFFBF4"/><g class="blink"><ellipse cx="46" cy="84" rx="6" ry="7.5" fill="#2E1D16"/><ellipse cx="86" cy="84" rx="6" ry="7.5" fill="#2E1D16"/><circle cx="48" cy="81" r="2" fill="#fff"/><circle cx="88" cy="81" r="2" fill="#fff"/></g><ellipse cx="34" cy="98" rx="8" ry="5" fill="#E3A9A4"/><ellipse cx="98" cy="98" rx="8" ry="5" fill="#E3A9A4"/><path d="M58 96 q8 9 16 0" stroke="#2E1D16" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+ <svg class="bob2" style="position:absolute;right:4%;bottom:24%;width:116px;height:230px;max-height:78%;z-index:3" viewBox="0 0 116 230" role="img" aria-label="Gülümseyen çilekli milkshake"><path d="M72 6 l-14 70" stroke="#6B4A3A" stroke-width="13" stroke-linecap="round"/><path d="M72 6 l-14 70" stroke="#9DBFA8" stroke-width="7" stroke-linecap="round"/><circle cx="30" cy="70" r="18" fill="#FFFBF4" stroke="#6B4A3A" stroke-width="3.5"/><circle cx="58" cy="60" r="22" fill="#FFFBF4" stroke="#6B4A3A" stroke-width="3.5"/><circle cx="86" cy="70" r="18" fill="#FFFBF4" stroke="#6B4A3A" stroke-width="3.5"/><path d="M58 38 q4 -14 14 -18" stroke="#6B4A3A" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="58" cy="34" r="9" fill="#A23B4E" stroke="#6B4A3A" stroke-width="3"/><path d="M10 80 h96 l-12 136 q-36 10 -72 0 z" fill="#F0BFC1" stroke="#6B4A3A" stroke-width="4" stroke-linejoin="round"/><path d="M12 96 h92" stroke="#FFFBF4" stroke-width="5" opacity=".7"/><path d="M22 108 l6 80" stroke="#FFFBF4" stroke-width="5" stroke-linecap="round" opacity=".6"/><g class="blink"><ellipse cx="40" cy="138" rx="6" ry="7.5" fill="#2E1D16"/><ellipse cx="76" cy="138" rx="6" ry="7.5" fill="#2E1D16"/><circle cx="42" cy="135" r="2" fill="#fff"/><circle cx="78" cy="135" r="2" fill="#fff"/></g><ellipse cx="28" cy="154" rx="7" ry="5" fill="#E3A9A4"/><ellipse cx="88" cy="154" rx="7" ry="5" fill="#E3A9A4"/><path d="M48 152 q10 12 20 0 z" fill="#A23B4E" stroke="#2E1D16" stroke-width="3.5" stroke-linejoin="round"/></svg>
+</div>`;
+const BEAN=`<svg width="14" height="18" viewBox="0 0 16 20" aria-hidden="true"><ellipse cx="8" cy="10" rx="7" ry="9" fill="#8A5A3C"/><path d="M8 2 C5 7 11 13 8 18" stroke="#FFFBF4" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`;
+function scrHead(t,back){return `<div class="hd"><button id="bk" aria-label="Geri">${ico('back')}</button><h2>${t}</h2></div>`}
+
 
 function setup(){
-  stop();leaveRoom();hud.textContent='Prototip';
-  app.innerHTML=`<div class="card"><h2 class="title">Sipariş ver, ama dikkat: sana dönebilir</h2>
-  <p class="sub">Her tur herkes menüden bir kahve ya da milkshake seçip istediği kadar değiştirir. Siparişler karıştırılıp dağıtılır, kendi yazdığın da sana gelebilir. Sonra herkes eline gelen siparişi tezgâhta kendi elleriyle hazırlar: espressoyu akıtır, dondurmayı kepçeler, sütü döker, şurubu pompalar.</p>
-  <div class="opts">
+  stop();leaveRoom();hud.textContent='';document.body.classList.add('homeview');
+  app.innerHTML=`<div class="home"><div class="top"><h1 class="logo">ba<span>RISK</span>a</h1><div class="beans" title="Kahve çekirdeği">${BEAN}3</div></div>
+  ${HERO}
+  <button class="big p" id="kur">OYUN KUR</button>
+  <button class="big s" id="kat">KATIL</button>
+  <button class="linkb" id="test">Deneme modu</button>
+  <nav class="tabs" aria-label="Alt menü"><button id="prof">${ico('user')}Profil</button><button id="shop">${ico('bag')}Mağaza</button><button id="ayar">${ico('gear')}Ayarlar</button></nav></div>`;
+  const go=f=>()=>{snd('pop');document.body.classList.remove('homeview');f()};
+  $('kur').onclick=go(hostSetup);$('kat').onclick=go(()=>joinScreen(''));$('test').onclick=go(()=>testMode());$('ayar').onclick=go(settingsScreen);
+  $('prof').onclick=()=>toast('Profil yakında');$('shop').onclick=()=>toast('Mağaza yakında');
+}
+function hostSetup(){
+  stop();leaveRoom();hud.textContent='Oyun kur';
+  app.innerHTML=`<div class="scr">${scrHead('OYUN KUR')}
+  <button class="big p" id="mk" style="font-size:25px">HERKES KENDİ TELEFONUNDAN<small>Masa açılır, arkadaşların oda koduyla katılır</small></button>
+  <p class="warn" id="ow" aria-live="polite"></p>
+  <button class="big w" id="tek" style="font-size:22px">TEK TELEFONDA SIRAYLA<small>Telefon elden ele dolaşır</small></button>
+  <div class="card" id="tekk" hidden><span class="lab">Oyuncular (2–6)</span><div class="pl" id="pl"></div>
+   <div class="actions"><button id="add">+ Oyuncu ekle</button><button class="go" id="start">Başlat</button></div></div>
+  <details class="rules"><summary>Oyun kuralları</summary><div class="opts" style="margin-top:10px">
    <label>Tur sayısı<input type="number" id="o-r" min="1" max="10" value="${G.rounds}"></label>
-   <label>Adisyonun görünme süresi (sn)<input type="number" id="o-m" min="3" max="30" value="${G.memo}"></label>
+   <label>Ezber süresi (sn)<input type="number" id="o-m" min="3" max="30" value="${G.memo}"></label>
    <label>Hazırlama süresi (sn)<input type="number" id="o-k" min="20" max="180" value="${G.make}"></label>
    <label class="check"><input type="checkbox" id="o-t" ${G.book?'checked':''}>Tarif defteri açık</label>
    <label class="check"><input type="checkbox" id="o-b" ${G.budget?'checked':''}>Jeton bütçesi</label>
-   <label class="check"><input type="checkbox" id="o-s" ${G.bonus?'checked':''}>Sipariş verene bonus</label>
-   <label class="check"><input type="checkbox" id="o-a" ${G.sound?'checked':''}>Ses efektleri</label>
-  </div>
-  <div class="actions"><button class="go" id="online">Online oyna</button><span class="chip">Herkes kendi telefonundan, oda koduyla katılır.</span></div>
-  <div class="actions"><button id="test">Deneme modu</button><span class="chip">Tek başına hızlı dene: içeceği seç, hazırla, farkları gör. Puan sayılmaz.</span></div>
-  <details class="rules" style="margin-top:18px"><summary>Tek telefonda sırayla oyna</summary>
-  <span class="lab">Oyuncular (2–6)</span><div class="pl" id="pl">${G.names.map((n,i)=>`<div><input type="text" maxlength="14" value="${esc(n)}" data-i="${i}" aria-label="Oyuncu ${i+1}"><button data-rm="${i}" aria-label="Sil" ${G.names.length<=2?'disabled':''}>✕</button></div>`).join('')}</div>
-  <div class="actions"><button id="add" ${G.names.length>=6?'disabled':''}>+ Oyuncu ekle</button><button class="go" id="start">Tek telefonda başlat</button></div></details>
-  <details class="rules"><summary>Kurallar ve puanlama</summary>
-  <p><b>Zorluk</b> = içeceğin taban seviyesi (1–3) + değişiklik sayısı. Her ölçü ya da pompa farkı, farklı bardak, buz ya da yöntem, eklenen veya çıkarılan her süs bir değişiklik sayılır. Bütçe açıksa her oyuncunun oyun boyunca tur × 4 jetonu olur, her değişiklik 1 jeton harcar.</p>
-  <p><b>Hazırlama:</b> Adisyon belirlenen süre kadar görünür, sonra gizlenir. Tarif defteri açıksa gizlendikten sonra içeceğin standart tarifi görünür; değişiklikleri hatırlaman gerekir. Sıvılarda ±0,25 ölçü fark kusursuz sayılır; şurup pompaları, dondurma topları ve muz tam sayılmalı. Taşırmak, yanlış bardak, buz, yöntem ya da süs birer hata.</p>
-  <p><b>Puan</b> = zorluk × çarpan. Mükemmel (%95+) ×1.5 · İyi (%80+) ×1 · İdare eder (%60+) ×0.5 · Hatalı 0. Bonus açıksa, siparişin başkası tarafından en az "İyi" yapılırsa sipariş veren zorluğun %30'unu alır.</p>
-  <table><thead><tr><th>İçecek</th><th>Tarif</th><th>Bardak · buz · yöntem · süs</th></tr></thead><tbody>${REC.map(r=>`<tr><td><b>${r.name}</b></td><td>${r.amt.map((v,i)=>v?ING[i][0]+' '+v+' '+unit(i):'').filter(Boolean).join(', ')}</td><td>${CUPS[r.cup].n} · ${ICE[r.ice]} · ${METH[r.meth]}${r.gar.some(Boolean)?' · '+GAR.filter((_,i)=>r.gar[i]).join(', '):''}</td></tr>`).join('')}</tbody></table></details></div>`;
-  const pl=$('pl');
-  pl.oninput=e=>{if(e.target.dataset.i)G.names[+e.target.dataset.i]=e.target.value};
-  pl.onclick=e=>{const r=e.target.closest('[data-rm]');if(r){readSettings();G.names.splice(+r.dataset.rm,1);setup();document.querySelectorAll('.rules')[0].open=true}};
-  $('add').onclick=()=>{readSettings();G.names.push('Oyuncu '+(G.names.length+1));setup();document.querySelectorAll('.rules')[0].open=true};
+   <label class="check"><input type="checkbox" id="o-s" ${G.bonus?'checked':''}>Sipariş verene bonus</label></div></details></div>`;
+  $('bk').onclick=setup;
+  const drawPl=()=>{$('pl').innerHTML=G.names.map((n,i)=>`<div><input type="text" maxlength="14" value="${esc(n)}" data-i="${i}" aria-label="Oyuncu ${i+1}"><button data-rm="${i}" aria-label="Sil" ${G.names.length<=2?'disabled':''}>✕</button></div>`).join('');$('add').disabled=G.names.length>=6};
+  $('tek').onclick=()=>{const k=$('tekk');k.hidden=!k.hidden;if(!k.hidden){drawPl();snd('pop')}};
+  $('pl').oninput=e=>{if(e.target.dataset.i)G.names[+e.target.dataset.i]=e.target.value};
+  $('pl').onclick=e=>{const r=e.target.closest('[data-rm]');if(r){G.names.splice(+r.dataset.rm,1);drawPl()}};
+  $('add').onclick=()=>{G.names.push('Oyuncu '+(G.names.length+1));drawPl()};
   $('start').onclick=()=>{readSettings();snd('pop');R={round:1,score:G.names.map(()=>0),jet:G.names.map(()=>G.rounds*4),orders:[],made:[]};orderTurn()};
-  $('online').onclick=()=>{readSettings();snd('pop');onlineMenu('')};
-  $('test').onclick=()=>{readSettings();snd('pop');testMode()};
+  const ow=$('ow');
+  $('mk').onclick=async()=>{readSettings();$('mk').disabled=true;ow.textContent='Masa açılıyor…';
+    try{await loadPeerJS();let r=null,last=null;for(let k=0;k<3&&!r;k++){try{r=await makeRoom(true,newCode())}catch(e){last=e;if(!e||e.type!=='unavailable-id')break}}
+      if(!r)throw last||{};ROOM=r;initOnline();lobby()}
+    catch(e){$('mk').disabled=false;ow.textContent=e&&e.message==='load'?'Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.':'Masa açılamadı. Biraz sonra tekrar dene.'}};
+}
+function joinScreen(pref){
+  stop();leaveRoom();hud.textContent='Katıl';
+  app.innerHTML=`<div class="scr">${scrHead('KATIL')}
+  <p class="sub" style="margin:0">Masayı kuran arkadaşının ekranındaki 5 harfli kodu yaz.</p>
+  <input type="text" class="code" id="cd" maxlength="5" placeholder="KOD" value="${esc(pref||'')}" autocapitalize="characters" autocomplete="off" aria-label="Oda kodu">
+  <button class="big s" id="jo">KATIL</button><p class="warn" id="ow" aria-live="polite"></p>
+  <p class="chip">İpucu: Herkes aynı Wi-Fi ağındaysa bağlantı en sorunsuz kurulur.</p></div>`;
+  $('bk').onclick=setup;const ow=$('ow'),cd=$('cd');
+  cd.oninput=()=>{cd.value=cd.value.toUpperCase().replace(/[^A-ZÇĞİÖŞÜ]/g,'')};
+  cd.onkeydown=e=>{if(e.key==='Enter')$('jo').click()};
+  $('jo').onclick=async()=>{const code=cd.value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+    if(code.length!==5){ow.textContent='Oda kodu 5 harften oluşur.';return}
+    $('jo').disabled=true;ow.textContent='Masaya bağlanılıyor…';
+    try{await loadPeerJS();ROOM=await makeRoom(false,code);
+      ROOM.onLost=()=>{leaveRoom();stop();app.innerHTML=`<div class="card" style="text-align:center"><h2 class="title">Masayla bağlantı koptu</h2><p class="sub" style="margin-inline:auto">Masayı kuran kişinin sayfası kapanmış ya da bağlantı kesilmiş olabilir.</p><button class="go" id="bk2">Ana menü</button></div>`;$('bk2').onclick=setup};
+      initOnline();lobby()}
+    catch(e){$('jo').disabled=false;ow.textContent=e&&e.message==='load'?'Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.':e&&e.type==='peer-unavailable'?'Bu kodla açık bir masa bulunamadı. Kodu kontrol et.':'Masaya bağlanılamadı. Aynı Wi-Fi ağında olmayı dene.'}};
+  if(!pref)setTimeout(()=>cd.focus(),300);
+}
+function settingsScreen(){
+  stop();hud.textContent='Ayarlar';
+  app.innerHTML=`<div class="scr">${scrHead('AYARLAR')}
+  <div class="card"><label class="check"><input type="checkbox" id="o-a" ${G.sound?'checked':''}>Ses efektleri</label></div>
+  <details class="rules" open><summary>Nasıl oynanır?</summary>
+  <p>Her tur herkes menüden bir kahve ya da milkshake seçip istediği kadar değiştirir. Siparişler karıştırılıp dağıtılır, kendi yazdığın da sana gelebilir. Sonra herkes eline gelen siparişi tezgâhta hazırlar.</p>
+  <p><b>Zorluk</b> = içeceğin taban seviyesi (1–3) + değişiklik sayısı. <b>Puan</b> = zorluk × çarpan: Mükemmel (%95+) ×1.5 · İyi (%80+) ×1 · İdare eder (%60+) ×0.5 · Hatalı 0.</p></details>
+  <details class="rules"><summary>Menü ve tarifler</summary><table><thead><tr><th>İçecek</th><th>Tarif</th><th>Bardak · buz · yöntem · süs</th></tr></thead><tbody>${REC.map(r=>`<tr><td><b>${r.name}</b></td><td>${r.amt.map((v,i)=>v?ING[i][0]+' '+v+' '+unit(i):'').filter(Boolean).join(', ')}</td><td>${CUPS[r.cup].n} · ${ICE[r.ice]} · ${METH[r.meth]}${r.gar.some(Boolean)?' · '+GAR.filter((_,i)=>r.gar[i]).join(', '):''}</td></tr>`).join('')}</tbody></table></details></div>`;
+  $('o-a').onchange=()=>{readSettings();if(G.sound)snd('pop')};$('bk').onclick=setup;
 }
 function handoff(name,what,next){
   stop();app.innerHTML=`<div class="card" style="text-align:center;padding-block:clamp(40px,8vw,90px)"><p class="sub" style="margin-inline:auto">${esc(what)}</p><h2 class="title">Cihazı <span style="color:var(--acc)">${esc(name)}</span> alsın</h2><p class="sub" style="margin-inline:auto">Diğerleri ekrana bakmasın.</p><button class="go" id="ok">Hazırım</button></div>`;
@@ -626,31 +711,7 @@ function makeRoom(isHost,code){return new Promise((resolve,reject)=>{
     }});
 });}
 function leaveRoom(){if(HS){HS=null;clearInterval(htimer)}if(ROOM){ROOM.close();ROOM=null}ON={active:false,S:null,last:'',dl:0,sent:{},name:ON.name,joined:false,wk:''}}
-function onlineMenu(pref){
-  stop();hud.textContent='Online';
-  app.innerHTML=`<div class="card"><h2 class="title">Online oyna</h2>
-  <p class="sub">Herkes kendi telefonundan oynar. Biri masayı açar ve oda kodunu paylaşır, diğerleri o kodla katılır. Hesap gerekmez.</p>
-  <div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
-   <div><span class="lab">Oyunu ben yöneteceğim</span><button class="go" id="mk" style="width:100%">Masa aç</button></div>
-   <div><span class="lab">Bir masaya katıl</span><div style="display:flex;gap:8px"><input type="text" id="cd" maxlength="5" placeholder="Oda kodu" value="${esc(pref||'')}" autocapitalize="characters" autocomplete="off" aria-label="Oda kodu" style="text-transform:uppercase;letter-spacing:.15em"><button class="go" id="jo">Katıl</button></div></div>
-  </div><p class="warn" id="ow" aria-live="polite"></p>
-  <div class="actions"><button id="back">Geri</button></div>
-  <p class="chip">İpucu: Herkes aynı Wi-Fi ağına bağlıysa bağlantı en sorunsuz şekilde kurulur.</p></div>`;
-  const ow=$('ow'),busy=b=>{$('mk').disabled=b;$('jo').disabled=b};
-  $('back').onclick=setup;
-  $('mk').onclick=async()=>{busy(true);ow.textContent='Masa açılıyor…';
-    try{await loadPeerJS();let r=null,last=null;for(let k=0;k<3&&!r;k++){try{r=await makeRoom(true,newCode())}catch(e){last=e;if(!e||e.type!=='unavailable-id')break}}
-      if(!r)throw last||{};ROOM=r;initOnline();lobby()}
-    catch(e){busy(false);ow.textContent=e&&e.message==='load'?'Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.':'Masa açılamadı. Biraz sonra tekrar dene.'}};
-  $('jo').onclick=async()=>{const code=$('cd').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
-    if(code.length!==5){ow.textContent='Oda kodu 5 harften oluşur.';return}
-    busy(true);ow.textContent='Masaya bağlanılıyor…';
-    try{await loadPeerJS();ROOM=await makeRoom(false,code);
-      ROOM.onLost=()=>{leaveRoom();stop();app.innerHTML=`<div class="card" style="text-align:center"><h2 class="title">Masayla bağlantı koptu</h2><p class="sub" style="margin-inline:auto">Masayı açan kişinin sayfası kapanmış ya da bağlantı kesilmiş olabilir.</p><button class="go" id="bk">Başa dön</button></div>`;$('bk').onclick=setup};
-      initOnline();lobby()}
-    catch(e){busy(false);ow.textContent=e&&e.message==='load'?'Bağlantı kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.':e&&e.type==='peer-unavailable'?'Bu kodla açık bir masa bulunamadı. Kodu kontrol et.':'Masaya bağlanılamadı. Aynı Wi-Fi ağında olmayı dene.'}};
-  $('cd').onkeydown=e=>{if(e.key==='Enter')$('jo').click()};
-}
+function onlineMenu(pref){if(pref)return joinScreen(pref);hostSetup()}
 const myPeer=()=>{const p=ROOM&&ROOM.peers().find(x=>x.isMe);return p?p.peer:null};
 const presOf=k=>{const p=ROOM.peers().find(x=>x.peer===k);return p&&p.presence?p.presence:{}};
 function initOnline(){ROOM.on('st',m=>applyState(m.data));ROOM.onPeers(ch=>{renderWho();updateWaiting();if(HS&&ch.joined.length)hostEmit()})}
@@ -658,13 +719,13 @@ function lobby(){
   stop();ON.active=true;hud.textContent='Online lobi';
   app.innerHTML=`<div class="card"><h2 class="title">Online masa</h2>
   ${ROOM.isHost?`<div class="ticket" style="text-align:center;margin-bottom:18px"><div class="chip" style="color:#6a5a4a">Oda kodu</div><div style="font-family:Fredoka,sans-serif;font-size:clamp(40px,9vw,64px);letter-spacing:.18em;line-height:1.1">${ROOM.code}</div><div class="actions" style="justify-content:center;margin-top:8px"><button id="cp" style="color:#1a1410;background:#fff">Davet linkini kopyala</button></div></div>`:''}
-  <p class="sub">${ROOM.isHost?'Arkadaşların sayfayı açıp "Online oyna"ya bassın ve bu kodu girsin. Herkes adını yazıp masaya otursun, sen de otur, sonra oyunu başlat.':'Adını yazıp masaya otur. Oyunu masayı açan kişi başlatacak.'}</p>
+  <p class="sub">${ROOM.isHost?'Arkadaşların oyunu açıp KATIL düğmesine bassın ve bu kodu girsin. Herkes adını yazıp masaya otursun, sen de otur, sonra oyunu başlat.':'Adını yazıp masaya otur. Oyunu masayı açan kişi başlatacak.'}</p>
   <div class="pl"><div><input type="text" id="nm" maxlength="14" placeholder="Adın" value="${esc(ON.name)}" aria-label="Adın"><button class="go" id="jn">${ON.joined?'Adı güncelle':'Masaya otur'}</button></div></div>
   <span class="lab">Masadakiler</span><div id="who" class="seats" style="position:static;justify-content:flex-start;margin-bottom:8px"></div>
   <div class="actions">${ROOM.isHost?'<button class="go" id="hs">Oyunu başlat</button>':''}<button id="back">Masadan ayrıl</button><span class="warn" id="hw" aria-live="polite"></span></div>
-  <p class="chip">Tur sayısı, süreler ve kurallar, masayı açan kişinin başlangıç ekranında seçtikleriyle oynanır.</p></div>`;
+  <p class="chip">Tur sayısı, süreler ve kurallar, masayı kuran kişinin Oyun Kur ekranında seçtikleriyle oynanır.</p></div>`;
   const nm=$('nm');
-  $('jn').onclick=()=>{const n=cleanName(nm.value);ON.name=n;ON.joined=true;ROOM.presence({nm:n,j:1}).catch(()=>{});$('jn').textContent='Adı güncelle';snd('pop')};
+  $('jn').onclick=()=>{const n=cleanName(nm.value);ON.name=n;saveG();ON.joined=true;ROOM.presence({nm:n,j:1}).catch(()=>{});$('jn').textContent='Adı güncelle';snd('pop')};
   if(ROOM.isHost){$('hs').onclick=hostStart;
     $('cp').onclick=()=>{const link=location.href.split('#')[0]+'#'+ROOM.code,b=$('cp');try{navigator.clipboard.writeText(link).then(()=>{b.textContent='Kopyalandı'},()=>{b.textContent=link})}catch(_){b.textContent=link}}}
   $('back').onclick=setup;renderWho();
@@ -731,7 +792,7 @@ function onlineResults(S2){stop();const res=Array.isArray(S2.res)?S2.res:[];
   if(HS)$('hnx').onclick=hostNext;const toLobby=()=>{if(HS){HS.ph='lobby';hostEmit();HS=null;clearInterval(htimer)}ON.last='';ON.active=true;lobby()};
   if(HS&&!S2.fin)sure($('lb'),toLobby,'Herkes lobiye döner. Emin misin?');else $('lb').onclick=toLobby}
 
-setup();
+loadG();setup();
 {const m=/^#([A-Za-z]{5})$/.exec(location.hash);if(m)onlineMenu(m[1].toUpperCase());else if(/^#(test|deneme)$/i.test(location.hash))testMode()}
 }
 </script>
