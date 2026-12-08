@@ -75,6 +75,28 @@ body .ctr .bar #reset,body .ctr .bar #help{flex:none}
 .bseg button[data-bl=kolay][aria-pressed=true]{background:#7EE08A}
 .brow .cb{flex:none}
 .mtime.low{background:#FF4FA3;color:#fff}
+
+/* ---------- adisyon dağıtma ve cihaz devri ---------- */
+.dealv{justify-content:center;gap:16px}
+.dsub{align-self:center;text-align:center;background:#fff;border:4px solid var(--ol);border-radius:18px;box-shadow:0 5px 0 var(--ol);padding:10px 16px;font-weight:900;font-size:15px;line-height:1.35}
+.dealv .deal{height:min(58vh,420px);border:4px solid var(--ol);border-radius:24px;box-shadow:0 6px 0 var(--ol);background:linear-gradient(#C9C3F2 0 58%,#F2B36B 58% 62%,#D98E4A 62%);background-color:#C9C3F2}
+.dealv .deal::before{content:'';position:absolute;inset:0;background-image:linear-gradient(#B3ABE9 2px,transparent 2px),linear-gradient(90deg,#B3ABE9 2px,transparent 2px);background-size:34px 34px;-webkit-mask:linear-gradient(#000 0 58%,transparent 58%);mask:linear-gradient(#000 0 58%,transparent 58%)}
+.dealv .deal::after{content:'';position:absolute;left:0;right:0;top:58%;height:4%;border-top:4px solid var(--ol);border-bottom:4px solid var(--ol);box-sizing:border-box;pointer-events:none}
+.dealv .deal .tk{top:56px;width:64px;height:84px;margin-left:-32px;background:#fff;border:3.5px solid var(--ol);border-top:3.5px solid var(--ol);border-radius:10px;box-shadow:0 5px 0 var(--ol);box-sizing:border-box;overflow:hidden}
+.dealv .deal .tk i{position:absolute;left:0;right:0;top:0;height:14px;border-bottom:3px solid var(--ol)}
+.dealv .deal .tk::after{left:10px;right:12px;top:24px;height:40px;background:repeating-linear-gradient(var(--ol) 0 3px,transparent 3px 10px);opacity:.35}
+.dealv .seats{left:6px;right:6px;bottom:10px;gap:6px 4px;z-index:2}
+.dealv .seats span{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;font-size:13px}
+.dealv .seats em{display:block;line-height:0}.dealv .seats em svg{width:40px;height:42px}
+.dealv .seats b{background:#fff;border:3px solid var(--ol);border-radius:999px;padding:2px 10px;font-weight:900;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dskip{align-self:center;height:50px;min-height:50px;padding:0 26px}
+.hof{justify-content:center;gap:22px}
+.hcard{text-align:center;align-items:center;padding:28px 20px}
+.hwhat{background:#FFD23F;border:3px solid var(--ol);border-radius:999px;padding:4px 14px;font-weight:900;font-size:14px}
+.hcard h2{margin:0;font-family:'Titan One',sans-serif;font-weight:400;font-size:30px;line-height:1.15}
+.hcard h2 span{color:#FF4FA3;-webkit-text-stroke:1.5px var(--ol)}
+.hcard p{margin:0;font-weight:900;font-size:15px}
+.hok{min-height:64px;font-size:28px;-webkit-text-stroke:1.2px var(--ol)}
 </style>
 </head>
 <body>
@@ -977,7 +999,7 @@ function settingsScreen(){
   $('sets').onclick=e=>{const t=e.target.closest('[data-k]');if(!t)return;const k=t.dataset.k;G[k]=k==='anim'?G.anim===false:!G[k];t.setAttribute('aria-checked',(k==='anim'?G.anim!==false:G[k])?'true':'false');if(k==='anim')applyAnim();saveG();if(G.sound)snd('pop')};
 }
 function handoff(name,what,next){
-  stop();app.innerHTML=`<div class="card" style="text-align:center;padding-block:clamp(40px,8vw,90px)"><p class="sub" style="margin-inline:auto">${esc(what)}</p><h2 class="title">Cihazı <span style="color:var(--acc)">${esc(name)}</span> alsın</h2><p class="sub" style="margin-inline:auto">Diğerleri ekrana bakmasın.</p><button class="go" id="ok">Hazırım</button></div>`;
+  stop();document.body.classList.add('skyview');app.innerHTML=`${CLOUDS}<div class="sky hof"><div class="wcard hcard"><span class="hwhat">${esc(what)}</span><svg width="64" height="96" viewBox="0 0 22 34" aria-hidden="true"><rect x="2" y="2" width="18" height="30" rx="4" fill="#FFD23F" stroke="#1B2A6B" stroke-width="2.5"/><rect x="7" y="26" width="8" height="3" rx="1.5" fill="#1B2A6B"/></svg><h2>Cihazı <span>${esc(name)}</span> alsın</h2><p>Diğerleri ekrana bakmasın 🙈</p></div><button class="jl pk hok" id="ok">HAZIRIM</button></div>`;
   $('ok').onclick=next;
 }
 /* ---- Deneme modu: tek kişi, kurulum yok. Adres sonuna #test yazınca direkt açılır ---- */
@@ -1069,9 +1091,10 @@ function deal(){const a=G.names.map((_,i)=>i);for(let i=a.length-1;i>0;i--){cons
   R.assign=a;R.made=[];R.prev=[...R.score];hudSet('Adisyonlar dağıtılıyor');dealAnim(G.names,makeTurn)}
 function dealAnim(names,next){
   stop();const n=names.length;
-  app.innerHTML=`<div class="card"><h2 class="title">Adisyonlar karışıyor</h2><p class="sub">Herkes bir sipariş alacak. Kendi yazdığın da olabilir.</p>
-  <div class="deal" id="dl">${names.map((_,i)=>`<div class="tk sh" style="animation-direction:${i%2?'reverse':'normal'};animation-delay:${i*.04}s;z-index:${i}"></div>`).join('')}<div class="seats">${names.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>
-  ${next?'<div class="actions"><button id="skip">Geç</button></div>':''}</div>`;
+  document.body.classList.add('skyview');
+  app.innerHTML=`${CLOUDS}<div class="sky dealv"><h1 class="skt" style="text-align:center">KARIŞIYOR!</h1><div class="dsub">Herkes bir sipariş alacak.<br>Kendi yazdığın da sana dönebilir!</div>
+  <div class="deal" id="dl">${names.map((_,i)=>`<div class="tk sh" style="animation-direction:${i%2?'reverse':'normal'};animation-delay:${i*.04}s;z-index:${i}"><i style="background:${PCOL[i%PCOL.length]}"></i></div>`).join('')}<div class="seats">${names.map((x,i)=>`<span><em>${AVA[i%AVA.length]()}</em><b>${esc(x)}</b></span>`).join('')}</div></div>
+  ${next?'<button class="pill dskip" id="skip">Geç ›</button>':''}</div>`;
   let gone=false;const go=()=>{if(gone||!next)return;gone=true;next()};if(next)$('skip').onclick=go;
   for(let i=0;i<6;i++)later(()=>snd('shake'),i*140);
   later(()=>{const dl=$('dl');if(!dl)return;const tks=dl.querySelectorAll('.tk'),seats=dl.querySelectorAll('.seats span');
