@@ -24,6 +24,19 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .go{background:var(--acc);border-color:var(--acc);color:#FFFBF4;font-weight:800;font-family:Fredoka,sans-serif;font-size:18px;padding:10px 22px}
 input[type=text],input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
 body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+
+/* ---------- tezgâh: çizgi film stili ---------- */
+html body.fit{background:#5BC8F5}
+body .ctr .stagebox{background:#D98E4A;border:4px solid var(--ol);border-radius:18px;overflow:hidden;box-shadow:0 5px 0 var(--ol)}
+body .ctr .ctk{background:#fff;border:4px solid var(--ol);border-radius:18px;box-shadow:0 5px 0 var(--ol);color:var(--ol)}
+body .ctr .ctk li{background:#E3F5FD;border:2px solid var(--ol);border-radius:999px;font-weight:900;color:var(--ol)}
+body .ctr .ctk li.std{background:#E3F5FD;color:var(--ol)}
+body .ctr .ctk .own{background:#FF4FA3;color:#fff;border:3px solid var(--ol)}
+body .ctr .bar #serve{flex:1;min-height:56px;font-size:19px;white-space:nowrap;padding:0 10px;min-width:0}
+body .ctr .bar .time{min-width:58px;height:48px;border-radius:999px;background:#FFD23F;border:3px solid var(--ol);display:grid;place-items:center;font-family:'Titan One',sans-serif;font-size:17px;color:var(--ol)}
+body #labels rect{pointer-events:none}
+body .ctr .bar #texit{width:44px;height:44px;min-height:44px;border-radius:50%;background:#fff;border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol);font-weight:900;color:var(--ol);padding:0;flex:none}
+body .ctr .bar #reset,body .ctr .bar #help{flex:none}
 </style>
 </head>
 <body>
@@ -456,57 +469,63 @@ function orderScreen(title,sub,o,jet,onSend,timerEl){
 }
 
 /* ================= tezgâh (dokunmatik hazırlama) ================= */
-const MACHINE=`<g><rect x="112" y="22" width="176" height="186" rx="20" fill="#e2553f"/><rect x="112" y="22" width="176" height="30" rx="14" fill="#c9442f"/><rect x="124" y="60" width="152" height="70" rx="12" fill="#f06a52"/>
- <circle cx="160" cy="95" r="24" fill="#fffaf0" stroke="#c9442f" stroke-width="4"/><g id="needle"><path d="M160 95 L160 76" stroke="#2a1810" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="160" cy="95" r="4" fill="#2a1810"/>
- <g id="brew" style="cursor:pointer"><circle cx="242" cy="95" r="27" fill="#ffd166" stroke="#c9442f" stroke-width="4"/><circle id="brewin" cx="242" cy="95" r="18" fill="#ff7a2f"/><text x="242" y="148" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" fill="#fffaf0">BAS · TUT</text></g>
- <rect x="168" y="208" width="64" height="18" rx="6" fill="#9aa6b2"/><rect x="186" y="224" width="28" height="12" rx="3" fill="#6e7b88"/><rect x="140" y="390" width="120" height="12" rx="4" fill="#6e7b88"/></g>`;
-const FREEZER=`<g><rect x="112" y="22" width="176" height="186" rx="20" fill="#7fc8e8"/><rect x="112" y="22" width="176" height="30" rx="14" fill="#5fb3d9"/><text x="200" y="43" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="600" fill="#fffaf0">DONDURMA</text><rect x="124" y="60" width="152" height="112" rx="12" fill="#e9f7fd"/>
- <g data-tub="8" style="cursor:grab"><rect x="128" y="64" width="44" height="104" fill="transparent"/><rect x="130" y="100" width="40" height="44" rx="6" fill="#fff" stroke="#bfe3f3" stroke-width="2"/><ellipse cx="150" cy="101" rx="20" ry="8" fill="#f8f0d8"/><circle cx="144" cy="95" r="8" fill="#f8f0d8"/><circle cx="157" cy="96" r="7" fill="#f8f0d8"/><text x="150" y="160" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="8.5" font-weight="600" fill="#2a4a5e">VANİLYA</text></g>
- <g data-tub="9" style="cursor:grab"><rect x="178" y="64" width="44" height="104" fill="transparent"/><rect x="180" y="100" width="40" height="44" rx="6" fill="#fff" stroke="#bfe3f3" stroke-width="2"/><ellipse cx="200" cy="101" rx="20" ry="8" fill="#6b3e26"/><circle cx="194" cy="95" r="8" fill="#6b3e26"/><circle cx="207" cy="96" r="7" fill="#6b3e26"/><text x="200" y="160" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="8.5" font-weight="600" fill="#2a4a5e">ÇİKOLATA</text></g>
- <g data-tub="10" style="cursor:grab"><rect x="228" y="64" width="44" height="104" fill="transparent"/><rect x="230" y="100" width="40" height="44" rx="6" fill="#fff" stroke="#bfe3f3" stroke-width="2"/><ellipse cx="250" cy="101" rx="20" ry="8" fill="#f4a6b8"/><circle cx="244" cy="95" r="8" fill="#f4a6b8"/><circle cx="257" cy="96" r="7" fill="#f4a6b8"/><text x="250" y="160" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="8.5" font-weight="600" fill="#2a4a5e">ÇİLEK</text></g>
- <text x="200" y="192" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="600" fill="#fffaf0">TOPU BARDAĞA SÜRÜKLE</text><rect x="140" y="390" width="120" height="12" rx="4" fill="#6e7b88"/></g>`;
-const stageSVG=st=>`<svg id="sc" viewBox="0 0 400 620" role="img" aria-label="${st==='s'?'Milkshake tezgâhı':'Kahve tezgâhı'}">
-<defs><pattern id="tile" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#f3e3cf"/><path d="M0 .5H40M.5 0V40" stroke="#e8d3b9" stroke-width="1.5"/></pattern></defs>
-<rect width="400" height="404" fill="url(#tile)"/><rect x="0" y="232" width="400" height="10" fill="#b77a49"/>
+const NV='#1B2A6B',SK=`stroke="${NV}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const MACHINE=`<g><rect x="110" y="20" width="180" height="190" rx="26" fill="#FF5A4E" ${SK}/><rect x="110" y="20" width="180" height="34" rx="17" fill="#E04236" ${SK}/>
+ <text x="200" y="43" text-anchor="middle" font-family="Titan One, sans-serif" font-size="13" fill="#fff">ESPRESSO</text>
+ <circle cx="160" cy="95" r="26" fill="#fff" ${SK}/><path d="M142 104 A22 22 0 0 1 178 104" fill="none" stroke="#FFD23F" stroke-width="5"/><g id="needle"><path d="M160 95 L160 76" stroke="${NV}" stroke-width="4" stroke-linecap="round"/></g><circle cx="160" cy="95" r="5" fill="${NV}"/>
+ <text x="160" y="142" text-anchor="middle" font-family="Titan One, sans-serif" font-size="11" fill="#fff">BAR</text>
+ <g id="brew" style="cursor:pointer"><circle cx="242" cy="95" r="28" fill="#FFD23F" ${SK}/><circle id="brewin" cx="242" cy="95" r="18" fill="#FFB800" stroke="${NV}" stroke-width="2.5"/><text x="242" y="148" text-anchor="middle" font-family="Titan One, sans-serif" font-size="12" fill="#fff">BAS · TUT</text></g>
+ <rect x="166" y="206" width="68" height="18" rx="6" fill="#9AA6B2" ${SK}/><rect x="186" y="222" width="28" height="14" rx="3" fill="#6E7B88" stroke="${NV}" stroke-width="3"/><rect x="138" y="388" width="124" height="12" rx="5" fill="#9AA6B2" stroke="${NV}" stroke-width="3"/></g>`;
+const TUB=(x,k,c,t)=>`<g data-tub="${k}" style="cursor:grab"><rect x="${x-22}" y="64" width="44" height="104" fill="transparent"/><path d="M${x-20} 104 h40 l-4 40 h-32 z" fill="#fff" stroke="${NV}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="${x-7}" cy="100" r="10" fill="${c}" stroke="${NV}" stroke-width="3"/><circle cx="${x+7}" cy="97" r="11" fill="${c}" stroke="${NV}" stroke-width="3"/><text x="${x}" y="160" text-anchor="middle" font-family="Titan One, sans-serif" font-size="8.5" fill="${NV}">${t}</text></g>`;
+const FREEZER=`<g><rect x="110" y="20" width="180" height="190" rx="26" fill="#7FD8D0" ${SK}/><rect x="110" y="20" width="180" height="34" rx="17" fill="#55C2B8" ${SK}/><text x="200" y="43" text-anchor="middle" font-family="Titan One, sans-serif" font-size="13" fill="#fff">DONDURMA</text><rect x="122" y="60" width="156" height="112" rx="14" fill="#E9FBF9" ${SK}/>
+ ${TUB(150,8,'#FFF1C9','VANİLYA')}${TUB(200,9,'#7A4228','ÇİKOLATA')}${TUB(250,10,'#FF9EBB','ÇİLEK')}
+ <text x="200" y="195" text-anchor="middle" font-family="Titan One, sans-serif" font-size="11" fill="#fff">TOPU BARDAĞA SÜRÜKLE</text><rect x="138" y="388" width="124" height="12" rx="5" fill="#9AA6B2" stroke="${NV}" stroke-width="3"/></g>`;
+const stageSVG=st=>`<svg id="sc" style="overflow:visible" viewBox="0 0 400 620" role="img" aria-label="${st==='s'?'Milkshake tezgâhı':'Kahve tezgâhı'}">
+<defs><pattern id="tile" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#FFE9CC"/><path d="M0 1H34M1 0V34" stroke="#F6D3A8" stroke-width="2"/></pattern></defs>
+<rect x="-300" y="-300" width="1000" height="704" fill="url(#tile)"/><rect x="296" y="232" width="110" height="12" rx="4" fill="#C98B55" ${SK}/>
 ${st==='s'?FREEZER:MACHINE}
 <g id="cupshelf"></g><g id="pumps"></g>
-<g id="bucket" style="cursor:grab"><path d="M302 330 L388 330 L380 400 L310 400 Z" fill="#9fc9e0"/><rect x="298" y="322" width="94" height="12" rx="6" fill="#7fb2cf"/>
- <rect x="316" y="312" width="16" height="16" rx="3" fill="#fff" fill-opacity=".85"/><rect x="336" y="308" width="16" height="16" rx="3" fill="#fff" fill-opacity=".85"/><rect x="356" y="313" width="16" height="16" rx="3" fill="#fff" fill-opacity=".85"/>
- <text x="345" y="372" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="600" fill="#2a4a5e">BUZ</text></g>
-<rect x="0" y="400" width="400" height="220" fill="#d9a06b"/><rect x="0" y="400" width="400" height="12" fill="#a8693c"/>
-<g id="labels" font-family="Nunito, sans-serif" font-weight="800" font-size="11" fill="#5a3520" text-anchor="middle"></g>
+<g id="bucket" style="cursor:grab"><path d="M302 330 L388 330 L380 400 L310 400 Z" fill="#7FD3FF" ${SK}/><rect x="296" y="320" width="98" height="14" rx="7" fill="#4FB4E8" ${SK}/>
+ <rect x="314" y="304" width="18" height="18" rx="4" fill="#fff" stroke="${NV}" stroke-width="3" transform="rotate(-10 323 313)"/><rect x="336" y="300" width="18" height="18" rx="4" fill="#fff" stroke="${NV}" stroke-width="3"/><rect x="358" y="305" width="18" height="18" rx="4" fill="#fff" stroke="${NV}" stroke-width="3" transform="rotate(12 367 314)"/>
+ <text x="345" y="374" text-anchor="middle" font-family="Titan One, sans-serif" font-size="16" fill="${NV}">BUZ</text></g>
+<rect x="-304" y="400" width="1008" height="18" fill="#F2B36B" ${SK}/><rect x="-304" y="418" width="1008" height="600" fill="#D98E4A" ${SK}/>
+<path d="M12 430 h178 v182 h-178 z M210 430 h178 v182 h-178 z" fill="none" stroke="#B86F33" stroke-width="3"/>
+<g id="labels" font-family="Nunito, sans-serif" font-weight="900" font-size="10" fill="#fff" text-anchor="middle"></g>
 <g id="cupg"></g><g id="stream"></g><g id="items"></g><g id="drag"></g></svg>`;
-const PB=[{i:4,x:26,c:'#f2d98a',t:'VAN'},{i:5,x:58,c:'#c9772f',t:'KAR'},{i:6,x:90,c:'#9a6a3e',t:'FIN'}];
-const MINI={0:{n:'Fincan',g:'<path d="M-13 -18 h26 l-3 16 q-1 4 -5 4 h-10 q-4 0 -5 -4z" fill="#fffaf0" stroke="#e3d3c2" stroke-width="1.5"/><path d="M12 -14 q8 0 7 6 q-1 5 -8 5" fill="none" stroke="#e3d3c2" stroke-width="2.5"/>'},
- 1:{n:'Latte',g:'<path d="M-10 -44 h20 l-2 42 q0 2 -3 2 h-10 q-3 0 -3 -2z" fill="#e9f3f7" stroke="#9fb7c4" stroke-width="1.5"/>'},
- 2:{n:'Karton',g:'<path d="M-12 -38 h24 l-3 36 q0 2 -3 2 h-12 q-3 0 -3 -2z" fill="#f3e9db" stroke="#b5835a" stroke-width="1.5"/><path d="M-11 -28 h22 l-1.5 14 h-19z" fill="#b5835a" fill-opacity=".6"/>'},
- 3:{n:'Shake',g:'<path d="M-14 -46 h28 l-8 44 q0 2 -3 2 h-6 q-3 0 -3 -2z" fill="#fdeef2" stroke="#e7a3b6" stroke-width="1.5"/><path d="M4 -46 l8 -12" stroke="#ff7a2f" stroke-width="3" stroke-linecap="round"/>'}};
-const pitcher=(fill,top)=>`<path d="M-20 -26 L18 -26 L22 26 L-22 26 Z" fill="#dfe6ec"/><path d="M-20 -26 L-30 -34 L-18 -18 Z" fill="#dfe6ec"/><path d="M20 -16 q16 2 14 18 q-2 12 -14 12" fill="none" stroke="#b8c4ce" stroke-width="5"/><rect x="-18" y="-12" width="36" height="34" rx="3" fill="${fill}"/>${top||''}<path d="M-20 -26 L18 -26 L22 26 L-22 26 Z" fill="none" stroke="#b8c4ce" stroke-width="2.5"/>`;
-const shakerG=(cap,label)=>`<rect x="-14" y="-14" width="28" height="40" rx="8" fill="#fffaf0" stroke="#e3d3c2" stroke-width="2"/><path d="M-14 -14 q14 -20 28 0 z" fill="${cap}"/><circle cx="-5" cy="-19" r="1.6" fill="#fffaf0"/><circle cx="0" cy="-22" r="1.6" fill="#fffaf0"/><circle cx="5" cy="-19" r="1.6" fill="#fffaf0"/><text x="0" y="12" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="9" font-weight="600" fill="#5a3520">${label}</text>`;
-const SHAKER_G=`<rect x="-14" y="-10" width="28" height="38" rx="7" fill="#c9d3de"/><rect x="-11" y="-24" width="22" height="16" rx="6" fill="#aeb9c6"/><rect x="-6" y="-32" width="12" height="10" rx="3" fill="#97a3b2"/>`;
-const MIXER_G=`<rect x="-16" y="10" width="32" height="18" rx="5" fill="#e2553f"/><circle cx="0" cy="19" r="4" fill="#ffd166"/><path d="M-14 10 L-11 -30 L11 -30 L14 10 Z" fill="#e9f7fd" stroke="#9fc9e0" stroke-width="2"/><rect x="-13" y="-36" width="26" height="7" rx="3" fill="#2a1810"/><path d="M-6 2 l12 -6 M-6 -6 l12 6" stroke="#9aa6b2" stroke-width="2"/>`;
+const PB=[{i:4,x:26,c:'#F7DC8A',t:'VAN'},{i:5,x:58,c:'#E0913A',t:'KAR'},{i:6,x:90,c:'#A8703F',t:'FIN'}];
+const MINI={0:{n:'Fincan',g:`<path d="M-13 -18 h26 l-3 16 q-1 4 -5 4 h-10 q-4 0 -5 -4z" fill="#fff" stroke="${NV}" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 -14 q8 0 7 6 q-1 5 -8 5" fill="none" stroke="${NV}" stroke-width="2.5"/>`},
+ 1:{n:'Latte',g:`<path d="M-10 -44 h20 l-2 42 q0 2 -3 2 h-10 q-3 0 -3 -2z" fill="#EAF7FD" stroke="${NV}" stroke-width="2.5" stroke-linejoin="round"/>`},
+ 2:{n:'Karton',g:`<path d="M-12 -38 h24 l-3 36 q0 2 -3 2 h-12 q-3 0 -3 -2z" fill="#F3E2C7" stroke="${NV}" stroke-width="2.5" stroke-linejoin="round"/><path d="M-11 -28 h22 l-1.5 14 h-19z" fill="#C98B55"/>`},
+ 3:{n:'Shake',g:`<path d="M-14 -46 h28 l-8 44 q0 2 -3 2 h-6 q-3 0 -3 -2z" fill="#FFF0F5" stroke="${NV}" stroke-width="2.5" stroke-linejoin="round"/><path d="M4 -46 l8 -12" stroke="#FF4FA3" stroke-width="3.5" stroke-linecap="round"/>`}};
+const pitcher=(fill,top)=>`<path d="M-21 -11 L18 -11 L21 24 L-21 24 Z" fill="${fill}"/>${top||''}<path d="M-21 -27 L-31 -35 L-19 -18" fill="#E9F2F8" ${SK}/><path d="M21 -16 q17 2 15 19 q-2 13 -15 13" fill="none" ${SK}/><path d="M-21 -27 L19 -27 L23 27 L-23 27 Z" fill="none" ${SK}/>`;
+const bottleG=(fill,cap,lab)=>`<rect x="-14" y="-22" width="28" height="48" rx="8" fill="${fill}" ${SK}/><path d="M-6 -22 L0 -38 L6 -22 Z" fill="${cap}" ${SK}/><rect x="-10" y="-6" width="20" height="15" rx="4" fill="#fff" stroke="${NV}" stroke-width="2.5"/><text x="0" y="5" text-anchor="middle" font-family="Titan One, sans-serif" font-size="6.5" fill="${NV}">${lab}</text>`;
+const shakerG=(cap,label)=>`<rect x="-14" y="-14" width="28" height="40" rx="8" fill="#fff" ${SK}/><path d="M-14 -12 q14 -22 28 0 z" fill="${cap}" ${SK}/><circle cx="-4" cy="-18" r="1.8" fill="#fff"/><circle cx="4" cy="-18" r="1.8" fill="#fff"/><text x="0" y="12" text-anchor="middle" font-family="Titan One, sans-serif" font-size="6.5" fill="${NV}">${label}</text>`;
+const SHAKER_G=`<rect x="-15" y="-10" width="30" height="40" rx="8" fill="#C9D3DE" ${SK}/><rect x="-11" y="-26" width="22" height="18" rx="7" fill="#AEB9C6" ${SK}/><rect x="-6" y="-36" width="12" height="12" rx="4" fill="#97A3B2" ${SK}/>`;
+const MIXER_G=`<rect x="-17" y="10" width="34" height="20" rx="6" fill="#FF5A4E" ${SK}/><circle cx="0" cy="20" r="4" fill="#FFD23F"/><path d="M-14 10 L-11 -30 L11 -30 L14 10 Z" fill="#E9FBF9" ${SK}/><rect x="-13" y="-38" width="26" height="9" rx="4" fill="${NV}"/><path d="M-6 2 l12 -6 M-6 -6 l12 6" stroke="#9AA6B2" stroke-width="2"/>`;
+const CREAM_G=`<rect x="-13" y="-20" width="26" height="46" rx="7" fill="#E9F2F8" ${SK}/><rect x="-5" y="-34" width="10" height="16" rx="3" fill="#fff" ${SK}/><rect x="-13" y="-4" width="26" height="12" fill="#FF4FA3" stroke="${NV}" stroke-width="3"/>`;
+const SPOON_G=`<rect x="-4" y="-36" width="8" height="52" rx="4" fill="#C9D3DE" ${SK}/><ellipse cx="0" cy="22" rx="10" ry="12" fill="#C9D3DE" ${SK}/>`;
 const ITEMS_K=[
- {k:'milk',ing:1,hx:46,hy:470,l:'Süt',g:pitcher('#f5ecdf')},{k:'oat',ing:2,hx:122,hy:470,l:'Yulaf sütü',g:pitcher('#e6d2ae')},
- {k:'foam',ing:3,hx:198,hy:470,l:'Süt köpüğü',g:pitcher('#f5ecdf','<path d="M-18 -12 q6 -8 12 0 q6 -8 12 0 q6 -8 12 0 v8 h-36z" fill="#fffaf0"/>')},
- {k:'choc',ing:7,hx:274,hy:470,l:'Çikolata sosu',g:`<rect x="-14" y="-22" width="28" height="48" rx="7" fill="#4a2a1a"/><path d="M-6 -22 L0 -38 L6 -22 Z" fill="#2a1810"/><rect x="-10" y="-6" width="20" height="16" rx="3" fill="#fffaf0"/><text x="0" y="6" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="8" font-weight="600" fill="#4a2a1a">ÇİKO</text>`},
- {k:'cream',gar:0,hx:350,hy:470,l:'Krem şanti',g:`<rect x="-13" y="-20" width="26" height="46" rx="6" fill="#dfe6ec"/><rect x="-5" y="-34" width="10" height="16" rx="3" fill="#fffaf0"/><path d="M-5 -34 l5 -8 l5 8z" fill="#fffaf0"/><rect x="-13" y="-4" width="26" height="12" fill="#ff7a2f"/>`},
- {k:'cin',gar:1,hx:52,hy:562,l:'Tarçın',g:shakerG('#a0522d','TARÇIN')},{k:'cocoa',gar:2,hx:128,hy:562,l:'Kakao',g:shakerG('#4a2a1a','KAKAO')},
- {k:'car',gar:3,hx:204,hy:562,l:'Karamel sos',g:`<rect x="-12" y="-18" width="24" height="44" rx="8" fill="#e09a3c"/><path d="M-5 -18 L0 -34 L5 -18 Z" fill="#c9772f"/><rect x="-9" y="-2" width="18" height="12" rx="3" fill="#fffaf0"/>`},
- {k:'spoon',stir:true,hx:280,hy:562,l:'Kaşık',g:`<rect x="-3" y="-34" width="6" height="52" rx="3" fill="#b8c4ce"/><ellipse cx="0" cy="22" rx="9" ry="12" fill="#b8c4ce"/>`},
+ {k:'milk',ing:1,hx:46,hy:470,l:'Süt',g:pitcher('#FFF8EC')},{k:'oat',ing:2,hx:122,hy:470,l:'Yulaf sütü',g:pitcher('#E9D3B8')},
+ {k:'foam',ing:3,hx:198,hy:470,l:'Süt köpüğü',g:pitcher('#FFF8EC',`<path d="M-19 -11 q6 -9 12 0 q6 -9 13 0 q6 -9 13 0 v6 h-38z" fill="#fff" stroke="${NV}" stroke-width="2.5"/>`)},
+ {k:'choc',ing:7,hx:274,hy:470,l:'Çikolata sosu',g:bottleG('#5E2F17','#3A1A0C','ÇİKO')},
+ {k:'cream',gar:0,hx:350,hy:470,l:'Krem şanti',g:CREAM_G},
+ {k:'cin',gar:1,hx:52,hy:562,l:'Tarçın',g:shakerG('#A0522D','TARÇIN')},{k:'cocoa',gar:2,hx:128,hy:562,l:'Kakao',g:shakerG('#5E2F17','KAKAO')},
+ {k:'car',gar:3,hx:204,hy:562,l:'Karamel sos',g:bottleG('#E0913A','#B86F33','KARA')},
+ {k:'spoon',stir:true,hx:280,hy:562,l:'Kaşık',g:SPOON_G},
  {k:'shaker',shake:true,hx:352,hy:562,l:'Shaker',g:SHAKER_G}];
 const ITEMS_S=[
- {k:'milk',ing:1,hx:46,hy:470,l:'Süt',g:pitcher('#f5ecdf')},{k:'straw',ing:12,hx:122,hy:470,l:'Çilek püresi',g:pitcher('#d8344f')},
+ {k:'milk',ing:1,hx:46,hy:470,l:'Süt',g:pitcher('#FFF8EC')},{k:'straw',ing:12,hx:122,hy:470,l:'Çilek püresi',g:pitcher('#E8435E')},
  {k:'choc',ing:7,hx:198,hy:470,l:'Çikolata sosu',g:ITEMS_K[3].g},
- {k:'banana',chunk:11,hx:274,hy:470,l:'Muz',g:`<path d="M-26 -2 h52 q-4 26 -26 26 q-22 0 -26 -26z" fill="#fffaf0" stroke="#e3d3c2" stroke-width="2"/><circle cx="-12" cy="-6" r="8" fill="#f3e08a" stroke="#d9c25a" stroke-width="2"/><circle cx="4" cy="-9" r="8" fill="#f3e08a" stroke="#d9c25a" stroke-width="2"/><circle cx="16" cy="-4" r="7" fill="#f3e08a" stroke="#d9c25a" stroke-width="2"/>`},
- {k:'cream',gar:0,hx:350,hy:470,l:'Krem şanti',g:ITEMS_K[4].g},
+ {k:'banana',chunk:11,hx:274,hy:470,l:'Muz',g:`<path d="M-26 -2 h52 q-4 26 -26 26 q-22 0 -26 -26z" fill="#fff" ${SK}/><circle cx="-12" cy="-6" r="8" fill="#F7E08A" stroke="${NV}" stroke-width="3"/><circle cx="4" cy="-9" r="8" fill="#F7E08A" stroke="${NV}" stroke-width="3"/><circle cx="16" cy="-4" r="7" fill="#F7E08A" stroke="${NV}" stroke-width="3"/>`},
+ {k:'cream',gar:0,hx:350,hy:470,l:'Krem şanti',g:CREAM_G},
  {k:'cocoa',gar:2,hx:52,hy:562,l:'Kakao',g:ITEMS_K[6].g},{k:'car',gar:3,hx:128,hy:562,l:'Karamel sos',g:ITEMS_K[7].g},
- {k:'cherry',gar:4,hx:204,hy:562,l:'Kiraz',g:`<rect x="-15" y="-16" width="30" height="40" rx="8" fill="#fdeef2" stroke="#e7a3b6" stroke-width="2"/><rect x="-16" y="-22" width="32" height="8" rx="3" fill="#c2142b"/><circle cx="-6" cy="8" r="6" fill="#c2142b"/><circle cx="6" cy="12" r="6" fill="#c2142b"/><circle cx="0" cy="0" r="6" fill="#c2142b"/>`},
- {k:'spoon',stir:true,hx:280,hy:562,l:'Kaşık',g:ITEMS_K[8].g},{k:'mixer',blend:true,hx:352,hy:562,l:'Mikser',g:MIXER_G}];
+ {k:'cherry',gar:4,hx:204,hy:562,l:'Kiraz',g:`<rect x="-15" y="-16" width="30" height="40" rx="8" fill="#FFE3EC" ${SK}/><rect x="-16" y="-24" width="32" height="10" rx="4" fill="#D7263D" ${SK}/><circle cx="-6" cy="9" r="6" fill="#D7263D" stroke="${NV}" stroke-width="2.5"/><circle cx="6" cy="13" r="6" fill="#D7263D" stroke="${NV}" stroke-width="2.5"/><circle cx="0" cy="1" r="6" fill="#D7263D" stroke="${NV}" stroke-width="2.5"/>`},
+ {k:'spoon',stir:true,hx:280,hy:562,l:'Kaşık',g:SPOON_G},{k:'mixer',blend:true,hx:352,hy:562,l:'Mikser',g:MIXER_G}];
 let ITEMS=ITEMS_K;
 let drag=null,brewing=false,cube=null,lastPour=0;
 const drawCup=()=>{const g=$('cupg');if(g)g.innerHTML=cupMarkup(S,'cupclip')};
 const surfaceY=()=>surfaceOf(S);
-function renderShelf(){const xs=[314,347,380];$('cupshelf').innerHTML=STN[CT.st].cups.map((ci,k)=>{const m=MINI[ci],x=xs[k];return `<g data-cup="${ci}" style="cursor:pointer"><rect x="${x-16}" y="176" width="32" height="74" rx="8" fill="${S.cup===ci?'#ff7a2f':'transparent'}" fill-opacity="${S.cup===ci?.22:1}" stroke="${S.cup===ci?'#ff7a2f':'none'}" stroke-width="2"/><g transform="translate(${x} 230)">${m.g}</g><text x="${x}" y="245" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="9.5" fill="#5a3520">${m.n}</text></g>`}).join('')}
+function renderShelf(){const xs=[314,347,380];$('cupshelf').innerHTML=STN[CT.st].cups.map((ci,k)=>{const m=MINI[ci],x=xs[k];return `<g data-cup="${ci}" style="cursor:pointer"><rect x="${x-16}" y="174" width="32" height="56" rx="8" fill="${S.cup===ci?'#FFD23F':'transparent'}" stroke="${S.cup===ci?NV:'none'}" stroke-width="3"/><g transform="translate(${x} 230)">${m.g}</g><text x="${x}" y="258" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="9.5" fill="${NV}">${m.n}</text></g>`}).join('')}
 function drawItems(){const g=$('items');if(g)g.innerHTML=ITEMS.map(it=>`<g data-item="${it.k}" transform="translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.rot.toFixed(1)})" style="cursor:grab"><rect x="-32" y="-44" width="64" height="84" fill="transparent"/>${it.g}</g>`).join('')}
 function overCup(x,y){const c=C();return Math.abs(x-200)<c.mw/2+26&&y<c.top-4&&y>c.top-210}
 function inCup(x,y){const c=C();return Math.abs(x-200)<c.mw/2+6&&y>c.top-30&&y<c.bot+10}
@@ -518,9 +537,9 @@ function renderCounterTicket(show){
 function startCounter(cfg){
   stopCounter();document.body.classList.add('fit');
   const stn=stOf(cfg.order);CT={cfg,done:false,ints:[],st:stn};S=fresh(stn==='s'?3:1);ITEMS=stn==='s'?ITEMS_S:ITEMS_K;drag=null;cube=null;brewing=false;
-  app.innerHTML=`<div class="ctr memo" id="ctr"><div class="ticket ctk" id="tk"></div><div class="stagebox">${stageSVG(stOf(cfg.order))}</div><div class="bar"><button class="go" id="serve">Servis et</button><button id="reset">Boşalt</button><button id="help" aria-label="Nasıl oynanır">?</button><span class="time" id="clock"></span></div></div>`;
-  $('pumps').innerHTML=PB.map(p=>`<g data-pump="${p.i}" style="cursor:pointer"><g class="ph"><rect x="${p.x-3}" y="276" width="6" height="22" fill="#6e7b88"/><rect x="${p.x-12}" y="270" width="24" height="9" rx="4" fill="#2a1810"/><path d="M${p.x+10} 284 h12 v6" fill="none" stroke="#6e7b88" stroke-width="4"/></g><rect x="${p.x-14}" y="298" width="28" height="100" rx="8" fill="${p.c}"/><rect x="${p.x-10}" y="330" width="20" height="34" rx="4" fill="#fffaf0"/><text x="${p.x}" y="352" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="10" font-weight="600" fill="#2a1810">${p.t}</text></g>`).join('');
-  $('labels').innerHTML=ITEMS.map(it=>`<text x="${it.hx}" y="${it.hy+46}">${it.l}</text>`).join('');
+  app.innerHTML=`<div class="ctr memo" id="ctr"><div class="ticket ctk" id="tk"></div><div class="stagebox">${stageSVG(stOf(cfg.order))}</div><div class="bar"><button class="jl pk" id="serve">SERVİS ET</button><button class="pill" id="reset">Boşalt</button><button class="cb" id="help" aria-label="Nasıl oynanır">?</button><span class="time" id="clock"></span></div></div>`;
+  $('pumps').innerHTML=PB.map(p=>`<g data-pump="${p.i}" style="cursor:pointer"><g class="ph"><rect x="${p.x-4}" y="274" width="8" height="24" fill="#fff" stroke="${NV}" stroke-width="3"/><rect x="${p.x-13}" y="266" width="26" height="10" rx="4" fill="${NV}"/><path d="M${p.x+12} 282 h10 v6" fill="none" stroke="${NV}" stroke-width="3.5" stroke-linecap="round"/></g><rect x="${p.x-14}" y="298" width="28" height="100" rx="8" fill="${p.c}" ${SK}/><rect x="${p.x-10}" y="330" width="20" height="30" rx="4" fill="#fff" stroke="${NV}" stroke-width="2.5"/><text x="${p.x}" y="349" text-anchor="middle" font-family="Titan One, sans-serif" font-size="7.5" fill="${NV}">${p.t}</text></g>`).join('');
+  $('labels').innerHTML=ITEMS.map(it=>{const w=Math.max(38,it.l.length*5.9+12);return `<rect x="${it.hx-w/2}" y="${it.hy+34}" width="${w}" height="18" rx="9" fill="${NV}"/><text x="${it.hx}" y="${it.hy+47}">${it.l}</text>`}).join('');
   ITEMS.forEach(it=>{it.x=it.hx;it.y=it.hy;it.rot=0});renderShelf();drawItems();drawCup();
   renderCounterTicket(true);if(cfg.own)snd('boom');
   let ml=cfg.memo,left=cfg.make;CT.memo=true;const mlf=()=>{const m=$('ml');if(m)m.textContent='Ezberle! '+ml+' sn'};mlf();
