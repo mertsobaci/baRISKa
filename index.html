@@ -49,7 +49,7 @@ body .ctr .bar #reset,body .ctr .bar #help{flex:none}
 .mhint p{margin:0;font-weight:900;font-size:14px;line-height:1.3}
 .mic{width:44px;height:44px;flex:none;border-radius:14px;background:#E3F5FD;border:3px solid var(--ol);display:grid;place-items:center}
 .mov .mmot{min-height:50px;font-size:18px;width:calc(100% - 28px);max-width:480px}
-.mstage{flex:1 1 auto;min-height:150px;position:relative;box-sizing:border-box;border:4px solid var(--ol);border-radius:22px;box-shadow:0 5px 0 var(--ol);overflow:hidden;touch-action:none;display:grid;place-items:center;background-color:#FFE9CC;background-image:linear-gradient(#F6D3A8 2px,transparent 2px),linear-gradient(90deg,#F6D3A8 2px,transparent 2px);background-size:34px 34px}
+.mstage{flex:1 1 auto;min-height:150px;position:relative;box-sizing:border-box;border:4px solid var(--ol);border-radius:22px;box-shadow:0 5px 0 var(--ol);overflow:hidden;touch-action:none;display:grid;place-items:center;background-color:#C9C3F2;background-image:linear-gradient(#B3ABE9 2px,transparent 2px),linear-gradient(90deg,#B3ABE9 2px,transparent 2px);background-size:34px 34px}
 .mstage::after{content:'';position:absolute;left:0;right:0;bottom:0;height:18%;background:#D98E4A;border-top:14px solid #F2B36B;box-shadow:0 -4px 0 var(--ol),inset 0 4px 0 var(--ol);pointer-events:none}
 .msv{position:relative;z-index:1;width:100%;height:100%;pointer-events:none;transition:transform .08s}
 .msec{position:absolute;z-index:2;top:12px;right:12px;background:#fff;border:4px solid var(--ol);border-radius:999px;padding:4px 14px;font-family:'Titan One',sans-serif;font-size:20px}
@@ -437,6 +437,7 @@ function cupMarkup(st,clip){
   let liq='',y=c.bot;st.segs.forEach(s=>{const h=s.a*uh;y-=h;liq+=`<rect x="100" y="${y.toFixed(1)}" width="200" height="${(h+1).toFixed(1)}" fill="${s.c}"/>`});
   if(!st.mixed){let k=0;PUMP.forEach(i=>{for(let j=0;j<st.amt[i];j++,k++)liq+=`<circle cx="${(cx-24+(k%7)*8).toFixed(1)}" cy="${(c.bot-7-Math.floor(k/7)*8).toFixed(1)}" r="4.5" fill="${ING[i][1]}" stroke="#2a1810" stroke-opacity=".25"/>`})}
   if(st.amt[3]>0){const h=st.amt[3]*uh;y-=h;liq+=`<rect x="100" y="${y.toFixed(1)}" width="200" height="${(h+1).toFixed(1)}" fill="#fffaf0"/>`;for(let i=0;i<7;i++)liq+=`<circle cx="${(cx-c.mw/2+8+i*(c.mw-16)/6).toFixed(1)}" cy="${(y+3).toFixed(1)}" r="5" fill="#fffaf0"/>`}
+  if(y<c.bot-.5)liq+=`<line x1="100" x2="300" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#1B2A6B" stroke-opacity=".45" stroke-width="2"/>`;
   const sy=Math.max(y,c.top);
   for(let i=0;i<Math.min(st.ice,8);i++)liq+=`<rect x="${cx-30+(i%4)*15}" y="${(sy+4+Math.floor(i/4)*14+(i%2)*3).toFixed(1)}" width="16" height="16" rx="3" fill="#fff" fill-opacity=".5" stroke="#fff" stroke-opacity=".9"/>`;
   let ticks='';for(let k=1;k<=c.cap;k++){const ty=c.bot-k*uh,tx=cx+c.mw/2-(c.mw-c.bw)/2*(ty-c.top)/(c.bot-c.top)-2;ticks+=`<line x1="${(tx-10).toFixed(1)}" x2="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#7a5d4b" stroke-width="1.5" opacity=".55"/><text x="${(tx-13).toFixed(1)}" y="${(ty+3.5).toFixed(1)}" text-anchor="end" font-size="10" ${F} font-weight="800" fill="#7a5d4b" opacity=".6">${k}</text>`}
@@ -516,7 +517,7 @@ const GRINDER=`<g><path d="M24 14 h64 l-10 40 h-44 z" fill="#FFF1DE" ${SK}/><g f
  <rect x="48" y="170" width="16" height="14" rx="3" fill="#6E7B88" stroke="${NV}" stroke-width="3"/>
  <g id="tamper" style="cursor:pointer"><rect x="84" y="180" width="30" height="44" fill="transparent"/><circle cx="99" cy="186" r="7" fill="#C98B55" stroke="${NV}" stroke-width="3"/><rect x="96" y="192" width="6" height="14" fill="#9AA6B2" stroke="${NV}" stroke-width="2.5"/><rect x="88" y="205" width="22" height="9" rx="3" fill="#C9D3DE" stroke="${NV}" stroke-width="3"/><text x="99" y="234" text-anchor="middle" font-family="Titan One, sans-serif" font-size="8.5" fill="${NV}">BASTIR</text></g></g>`;
 const stageSVG=st=>`<svg id="sc" style="overflow:visible" viewBox="0 0 400 620" role="img" aria-label="${st==='s'?'Milkshake tezgâhı':'Kahve tezgâhı'}">
-<defs><pattern id="tile" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#FFE9CC"/><path d="M0 1H34M1 0V34" stroke="#F6D3A8" stroke-width="2"/></pattern></defs>
+<defs><pattern id="tile" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#C9C3F2"/><path d="M0 1H34M1 0V34" stroke="#B3ABE9" stroke-width="2"/></pattern></defs>
 <rect x="-300" y="-300" width="1000" height="704" fill="url(#tile)"/><rect x="306" y="232" width="100" height="12" rx="4" fill="#C98B55" ${SK}/>
 ${st==='s'?FREEZER:MACHINE+GRINDER}
 <g id="cupshelf"></g><g id="pumps"></g>
