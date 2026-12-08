@@ -393,6 +393,10 @@ const mods=o=>errsO(REC[o.base],o),diff=o=>REC[o.base].lvl+mods(o);
 const unit=i=>PUMP.includes(i)?'pompa':i===11?'porsiyon':COUNT.includes(i)?'top':'ölçü';
 const exact=i=>PUMP.includes(i)||COUNT.includes(i);
 function ticketList(o){const li=[];o.amt.forEach((v,i)=>{if(v)li.push(`${ING[i][0]} ${v} ${unit(i)}`)});if(REC[o.base].st==='k'&&MILKS.some(i=>o.amt[i]))li.push(o.ice?'Soğuk süt':'Sıcak süt 60–70°');li.push(CUPS[o.cup].n,ICE[o.ice],METH[o.meth]);o.gar.forEach((v,i)=>{if(v)li.push(GAR[i])});return li}
+function diffList(o){const b=fromRec(o.base),li=[];
+  o.amt.forEach((v,i)=>{if(v!==b.amt[i])li.push(v?`${ING[i][0]} ${b.amt[i]?b.amt[i]+' → ':''}${v} ${unit(i)}`:`${ING[i][0]} yok`)});
+  if(o.cup!==b.cup)li.push(CUPS[o.cup].n);if(o.ice!==b.ice)li.push(ICE[o.ice]);if(o.meth!==b.meth)li.push(METH[o.meth]);
+  o.gar.forEach((v,i)=>{if(v!==b.gar[i])li.push(v?'+ '+GAR[i]:GAR[i]+' yok')});return li}
 const grade=a=>a>=.95?[3,'Mükemmel',1.5]:a>=.8?[2,'İyi',1]:a>=.6?[1,'İdare eder',.5]:[0,'Hatalı',0];
 const GN=['Hatalı','İdare eder','İyi','Mükemmel'];
 
@@ -600,7 +604,7 @@ function overCup(x,y){const c=C();return Math.abs(x-200)<c.mw/2+26&&y<c.top-4&&y
 function inCup(x,y){const c=C();return Math.abs(x-200)<c.mw/2+6&&y>c.top-30&&y<c.bot+10}
 function renderCounterTicket(show){
   const o=CT.cfg.order,tk=$('tk');if(!tk)return;const own=CT.cfg.own?'<span class="own">Kendi siparişin!</span>':'';
-  if(show)tk.innerHTML=`${own}<h2>${esc(REC[o.base].name)}</h2><ul>${ticketList(o).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><span class="memo" id="ml"></span>`;
+  if(show){const dl=CT.cfg.book?diffList(o):ticketList(o);tk.innerHTML=`${own}<h2>${esc(REC[o.base].name)}</h2>${dl.length?`${CT.cfg.book?'<span class="memo">Eklenenler:</span>':''}<ul>${dl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<span class="memo" id="ml"></span>`}
   else tk.innerHTML=`${own}<h2>${esc(REC[o.base].name)}</h2>${CT.cfg.book?`<span class="memo">Standart tarif:</span><ul>${ticketList(fromRec(o.base)).map(x=>`<li class="std">${esc(x)}</li>`).join('')}</ul><span class="memo">Değişiklikleri hatırla</span>`:'<span class="memo">Tarifi ezberden yap</span>'}`;
 }
 function startCounter(cfg){
