@@ -272,7 +272,7 @@ body.homeview header{display:none}
 .scr{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 .scr .hd{display:flex;align-items:center;gap:10px}.scr .hd h2{font-family:'Titan One',sans-serif;font-weight:400;font-size:30px;letter-spacing:1px}
 .code{font-family:'Titan One',sans-serif;font-size:40px;letter-spacing:.3em;text-align:center;text-transform:uppercase;min-height:76px!important;border:3px solid var(--ol)!important;border-radius:20px!important;background:var(--panel)!important}
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ol);color:#FFFBF4;padding:10px 18px;border-radius:999px;font-weight:800;z-index:90;animation:enter .2s ease}
+.toast.up{top:86px;bottom:auto}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ol);color:#FFFBF4;padding:10px 18px;border-radius:999px;font-weight:800;z-index:90;animation:enter .2s ease}
 @keyframes peek{0%,10%{transform:translateY(105%)}22%{transform:translateY(-4%)}28%,36%{transform:translateY(0) rotate(0)}46%{transform:translateY(0) rotate(-7deg)}58%{transform:translateY(0) rotate(7deg)}68%,82%{transform:translateY(0) rotate(0)}94%,100%{transform:translateY(105%)}}
 @keyframes blink{0%,44%,48%,90%,94%,100%{transform:scaleY(1)}46%,92%{transform:scaleY(.1)}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-2deg)}}
@@ -379,7 +379,7 @@ const errsO=(a,b)=>sum(a.amt.map((v,i)=>Math.abs(v-b.amt[i])))+(a.cup!==b.cup)+(
 const mods=o=>errsO(REC[o.base],o),diff=o=>REC[o.base].lvl+mods(o);
 const unit=i=>PUMP.includes(i)?'pompa':i===11?'porsiyon':COUNT.includes(i)?'top':'ölçü';
 const exact=i=>PUMP.includes(i)||COUNT.includes(i);
-function ticketList(o){const li=[];o.amt.forEach((v,i)=>{if(v)li.push(`${ING[i][0]} ${v} ${unit(i)}`)});li.push(CUPS[o.cup].n,ICE[o.ice],METH[o.meth]);o.gar.forEach((v,i)=>{if(v)li.push(GAR[i])});return li}
+function ticketList(o){const li=[];o.amt.forEach((v,i)=>{if(v)li.push(`${ING[i][0]} ${v} ${unit(i)}`)});if(REC[o.base].st==='k'&&MILKS.some(i=>o.amt[i]))li.push(o.ice?'Soğuk süt':'Sıcak süt 60–70°');li.push(CUPS[o.cup].n,ICE[o.ice],METH[o.meth]);o.gar.forEach((v,i)=>{if(v)li.push(GAR[i])});return li}
 const grade=a=>a>=.95?[3,'Mükemmel',1.5]:a>=.8?[2,'İyi',1]:a>=.6?[1,'İdare eder',.5]:[0,'Hatalı',0];
 const GN=['Hatalı','İdare eder','İyi','Mükemmel'];
 
@@ -421,7 +421,7 @@ function humOn(f){const a=ac();if(!a||hum)return;const smp=f?'mikser':'espresso'
 function humOff(){if(hum){try{hum.o.stop()}catch(e){}hum=null}}
 
 /* ================= bardak çizimi ================= */
-const fresh=cup=>({cup,amt:ING.map(()=>0),segs:[],ice:0,stir:0,stirred:false,shaken:false,blended:false,lv:null,gar:GAR.map(()=>0),gp:GAR.map(()=>0),spill:false,mixed:false});
+const fresh=cup=>({cup,shots:[],mtS:0,mtA:0,amt:ING.map(()=>0),segs:[],ice:0,stir:0,stirred:false,shaken:false,blended:false,lv:null,gar:GAR.map(()=>0),gp:GAR.map(()=>0),spill:false,mixed:false});
 const totalOf=st=>LIQ.reduce((x,i)=>x+st.amt[i],0);
 const total=()=>totalOf(S),C=()=>CUPS[S.cup];
 function addLiquid(i,v){S.amt[i]+=v;if(i===3||PUMP.includes(i))return;const last=S.segs.at(-1);if(last&&last.k===i&&!last.mix)last.a+=v;else S.segs.push({k:i,a:v,c:ING[i][1]});if(total()>C().cap+.3)S.spill=true}
@@ -500,16 +500,23 @@ const MACHINE=`<g><rect x="110" y="20" width="180" height="190" rx="26" fill="#F
  <text x="200" y="43" text-anchor="middle" font-family="Titan One, sans-serif" font-size="13" fill="#fff">ESPRESSO</text>
  <circle cx="160" cy="95" r="26" fill="#fff" ${SK}/><path d="M142 104 A22 22 0 0 1 178 104" fill="none" stroke="#FFD23F" stroke-width="5"/><g id="needle"><path d="M160 95 L160 76" stroke="${NV}" stroke-width="4" stroke-linecap="round"/></g><circle cx="160" cy="95" r="5" fill="${NV}"/>
  <text x="160" y="142" text-anchor="middle" font-family="Titan One, sans-serif" font-size="11" fill="#fff">BAR</text>
- <g id="brew" style="cursor:pointer"><circle cx="242" cy="95" r="28" fill="#FFD23F" ${SK}/><circle id="brewin" cx="242" cy="95" r="18" fill="#FFB800" stroke="${NV}" stroke-width="2.5"/><text x="242" y="148" text-anchor="middle" font-family="Titan One, sans-serif" font-size="12" fill="#fff">BAS · TUT</text></g>
- <rect x="166" y="206" width="68" height="18" rx="6" fill="#9AA6B2" ${SK}/><rect x="186" y="222" width="28" height="14" rx="3" fill="#6E7B88" stroke="${NV}" stroke-width="3"/><rect x="138" y="388" width="124" height="12" rx="5" fill="#9AA6B2" stroke="${NV}" stroke-width="3"/></g>`;
+ <g id="brew" style="cursor:pointer"><circle cx="242" cy="95" r="28" fill="#FFD23F" ${SK}/><circle id="brewin" cx="242" cy="95" r="18" fill="#FFB800" stroke="${NV}" stroke-width="2.5"/><text x="242" y="148" text-anchor="middle" font-family="Titan One, sans-serif" font-size="12" fill="#fff">BAS</text></g>
+ <rect x="166" y="206" width="68" height="18" rx="6" fill="#9AA6B2" ${SK}/><rect x="186" y="222" width="28" height="6" rx="2" fill="#6E7B88" stroke="${NV}" stroke-width="3"/>
+ <path d="M290 150 h10 v106" fill="none" stroke="${NV}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M290 150 h10 v106" fill="none" stroke="#C9D3DE" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="288" cy="150" r="7" fill="#FFD23F" stroke="${NV}" stroke-width="3"/><rect x="138" y="388" width="124" height="12" rx="5" fill="#9AA6B2" stroke="${NV}" stroke-width="3"/></g>`;
 const TUB=(x,k,c,t)=>`<g data-tub="${k}" style="cursor:grab"><rect x="${x-22}" y="64" width="44" height="104" fill="transparent"/><path d="M${x-20} 104 h40 l-4 40 h-32 z" fill="#fff" stroke="${NV}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="${x-7}" cy="100" r="10" fill="${c}" stroke="${NV}" stroke-width="3"/><circle cx="${x+7}" cy="97" r="11" fill="${c}" stroke="${NV}" stroke-width="3"/><text x="${x}" y="160" text-anchor="middle" font-family="Titan One, sans-serif" font-size="8.5" fill="${NV}">${t}</text></g>`;
 const FREEZER=`<g><rect x="110" y="20" width="180" height="190" rx="26" fill="#7FD8D0" ${SK}/><rect x="110" y="20" width="180" height="34" rx="17" fill="#55C2B8" ${SK}/><text x="200" y="43" text-anchor="middle" font-family="Titan One, sans-serif" font-size="13" fill="#fff">DONDURMA</text><rect x="122" y="60" width="156" height="112" rx="14" fill="#E9FBF9" ${SK}/>
  ${TUB(150,8,'#FFF1C9','VANİLYA')}${TUB(200,9,'#7A4228','ÇİKOLATA')}${TUB(250,10,'#FF9EBB','ÇİLEK')}
  <text x="200" y="195" text-anchor="middle" font-family="Titan One, sans-serif" font-size="11" fill="#fff">TOPU BARDAĞA SÜRÜKLE</text><rect x="138" y="388" width="124" height="12" rx="5" fill="#9AA6B2" stroke="${NV}" stroke-width="3"/></g>`;
+const GRINDER=`<g><path d="M24 14 h64 l-10 40 h-44 z" fill="#FFF1DE" ${SK}/><g fill="#6B3E26" stroke="${NV}" stroke-width="1.5"><ellipse cx="44" cy="40" rx="5" ry="3.5"/><ellipse cx="58" cy="44" rx="5" ry="3.5"/><ellipse cx="70" cy="38" rx="5" ry="3.5"/><ellipse cx="52" cy="32" rx="5" ry="3.5"/></g>
+ <rect x="14" y="52" width="84" height="118" rx="14" fill="#3D4E9E" ${SK}/><rect x="24" y="62" width="64" height="26" rx="7" fill="#fff" stroke="${NV}" stroke-width="3"/><text id="gw" x="56" y="80" text-anchor="middle" font-family="Titan One, sans-serif" font-size="13" fill="${NV}">0,0 g</text>
+ <text x="56" y="101" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="8.5" fill="#fff">1 SHOT: 7–9 g</text>
+ <g id="grind" style="cursor:pointer"><circle cx="56" cy="128" r="18" fill="#FFD23F" ${SK}/><circle id="grindin" cx="56" cy="128" r="10" fill="#FFB800" stroke="${NV}" stroke-width="2.5"/><text x="56" y="161" text-anchor="middle" font-family="Titan One, sans-serif" font-size="10" fill="#fff">ÖĞÜT</text></g>
+ <rect x="48" y="170" width="16" height="14" rx="3" fill="#6E7B88" stroke="${NV}" stroke-width="3"/>
+ <g id="tamper" style="cursor:pointer"><rect x="84" y="180" width="30" height="44" fill="transparent"/><circle cx="99" cy="186" r="7" fill="#C98B55" stroke="${NV}" stroke-width="3"/><rect x="96" y="192" width="6" height="14" fill="#9AA6B2" stroke="${NV}" stroke-width="2.5"/><rect x="88" y="205" width="22" height="9" rx="3" fill="#C9D3DE" stroke="${NV}" stroke-width="3"/><text x="99" y="234" text-anchor="middle" font-family="Titan One, sans-serif" font-size="8.5" fill="${NV}">BASTIR</text></g></g>`;
 const stageSVG=st=>`<svg id="sc" style="overflow:visible" viewBox="0 0 400 620" role="img" aria-label="${st==='s'?'Milkshake tezgâhı':'Kahve tezgâhı'}">
 <defs><pattern id="tile" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#FFE9CC"/><path d="M0 1H34M1 0V34" stroke="#F6D3A8" stroke-width="2"/></pattern></defs>
-<rect x="-300" y="-300" width="1000" height="704" fill="url(#tile)"/><rect x="296" y="232" width="110" height="12" rx="4" fill="#C98B55" ${SK}/>
-${st==='s'?FREEZER:MACHINE}
+<rect x="-300" y="-300" width="1000" height="704" fill="url(#tile)"/><rect x="306" y="232" width="100" height="12" rx="4" fill="#C98B55" ${SK}/>
+${st==='s'?FREEZER:MACHINE+GRINDER}
 <g id="cupshelf"></g><g id="pumps"></g>
 <g id="bucket" style="cursor:grab"><path d="M302 330 L388 330 L380 400 L310 400 Z" fill="#7FD3FF" ${SK}/><rect x="296" y="320" width="98" height="14" rx="7" fill="#4FB4E8" ${SK}/>
  <rect x="314" y="304" width="18" height="18" rx="4" fill="#fff" stroke="${NV}" stroke-width="3" transform="rotate(-10 323 313)"/><rect x="336" y="300" width="18" height="18" rx="4" fill="#fff" stroke="${NV}" stroke-width="3"/><rect x="358" y="305" width="18" height="18" rx="4" fill="#fff" stroke="${NV}" stroke-width="3" transform="rotate(12 367 314)"/>
@@ -517,7 +524,7 @@ ${st==='s'?FREEZER:MACHINE}
 <rect x="-304" y="400" width="1008" height="18" fill="#F2B36B" ${SK}/><rect x="-304" y="418" width="1008" height="600" fill="#D98E4A" ${SK}/>
 <path d="M12 430 h178 v182 h-178 z M210 430 h178 v182 h-178 z" fill="none" stroke="#B86F33" stroke-width="3"/>
 <g id="labels" font-family="Nunito, sans-serif" font-weight="900" font-size="10" fill="#fff" text-anchor="middle"></g>
-<g id="cupg"></g><g id="stream"></g><g id="items"></g><g id="drag"></g></svg>`;
+<g id="cupg"></g><g id="stream"></g><g id="items"></g><g id="pfg"></g><g id="drag"></g></svg>`;
 const PB=[{i:4,x:26,c:'#F7DC8A',t:'VAN'},{i:5,x:58,c:'#E0913A',t:'KAR'},{i:6,x:90,c:'#A8703F',t:'FIN'}];
 const MINI={0:{n:'Fincan',g:`<path d="M-13 -18 h26 l-3 16 q-1 4 -5 4 h-10 q-4 0 -5 -4z" fill="#fff" stroke="${NV}" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 -14 q8 0 7 6 q-1 5 -8 5" fill="none" stroke="${NV}" stroke-width="2.5"/>`},
  1:{n:'Latte',g:`<path d="M-10 -44 h20 l-2 42 q0 2 -3 2 h-10 q-3 0 -3 -2z" fill="#EAF7FD" stroke="${NV}" stroke-width="2.5" stroke-linejoin="round"/>`},
@@ -548,11 +555,33 @@ const ITEMS_S=[
  {k:'cherry',gar:4,hx:204,hy:562,l:'Kiraz',g:`<rect x="-15" y="-16" width="30" height="40" rx="8" fill="#FFE3EC" ${SK}/><rect x="-16" y="-24" width="32" height="10" rx="4" fill="#D7263D" ${SK}/><circle cx="-6" cy="9" r="6" fill="#D7263D" stroke="${NV}" stroke-width="2.5"/><circle cx="6" cy="13" r="6" fill="#D7263D" stroke="${NV}" stroke-width="2.5"/><circle cx="0" cy="1" r="6" fill="#D7263D" stroke="${NV}" stroke-width="2.5"/>`},
  {k:'spoon',stir:true,hx:280,hy:562,l:'Kaşık',g:SPOON_G},{k:'mixer',blend:true,hx:352,hy:562,l:'Mikser',g:MIXER_G}];
 let ITEMS=ITEMS_K;
-let drag=null,brewing=false,cube=null,lastPour=0;
+let drag=null,brewing=false,cube=null,lastPour=0,PF=null,pull=null,grinding=false,pfDrag=null,tisT=-1,steamNow=false;
+const PF_REST={x:60,y:204},PF_HEAD={x:200,y:232},MILKS=[1,2,3];
+function ctoast(t){const d=document.createElement('div');d.className='toast up';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+const LOOPS={};
+function loopOn(k){const a=ac();if(!a||LOOPS[k])return;try{const g=a.createGain();g.connect(a.destination);let src;
+  if(k==='steam'){const b=a.createBuffer(1,a.sampleRate,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;src=a.createBufferSource();src.buffer=b;src.loop=true;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=2200;src.connect(f);f.connect(g);g.gain.value=.001;g.gain.setTargetAtTime(.16,a.currentTime,.08)}
+  else{src=a.createOscillator();src.type='sawtooth';src.frequency.value=118;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=900;src.connect(f);f.connect(g);g.gain.value=.06;const l=a.createOscillator(),lg=a.createGain();l.frequency.value=23;lg.gain.value=14;l.connect(lg);lg.connect(src.frequency);l.start();src._l=l}
+  src.start();LOOPS[k]={src,g}}catch(e){}}
+function loopOff(k){const L=LOOPS[k];if(!L)return;delete LOOPS[k];try{const a=AC;L.g.gain.setTargetAtTime(0,a.currentTime,.05);setTimeout(()=>{try{L.src.stop();L.src._l&&L.src._l.stop()}catch(e){}},300)}catch(e){}}
+function sfx2(k){const a=ac();if(!a)return;try{const t=a.currentTime,out=a.destination;
+  if(k==='tis'){const len=.9,b=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const sr=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();sr.buffer=b;f.type='bandpass';f.frequency.setValueAtTime(3800,t);f.frequency.exponentialRampToValueAtTime(1600,t+len);f.Q.value=.8;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.32,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+len);sr.connect(f);f.connect(g);g.connect(out);sr.start(t);return}
+  const hit=(fr,to,dur,vol,type,at)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(fr,t+at);o.frequency.exponentialRampToValueAtTime(to,t+at+dur);g.gain.setValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+dur);o.connect(g);g.connect(out);o.start(t+at);o.stop(t+at+dur+.02)};
+  if(k==='tamp')hit(140,55,.16,.4,'triangle',0);
+  else if(k==='lock'){hit(1300,900,.04,.18,'square',0);hit(1100,700,.05,.18,'square',.09);hit(160,80,.12,.3,'triangle',.09)}
+  else if(k==='knock'){hit(110,50,.12,.4,'triangle',0);hit(110,50,.12,.35,'triangle',.16)}}catch(e){}}
+function drawPF(){const g=$('pfg');if(!g)return;if(!PF){g.innerHTML='';return}const x=PF.x,y=PF.y,L=PF.lock;
+  const h=L?`<rect x="${x+20}" y="${y-5}" width="46" height="11" rx="5.5" fill="${NV}"/>`:`<rect x="${x-66}" y="${y-5}" width="46" height="11" rx="5.5" fill="${NV}"/>`;
+  const gr=PF.g>0?(PF.tamp?`<rect x="${x-20}" y="${y-12}" width="40" height="6" rx="2" fill="${PF.used?'#4A2E20':'#6B3E26'}" stroke="${NV}" stroke-width="2.5"/>`:`<path d="M${x-20} ${y-8} q20 ${-Math.min(16,3+PF.g*.8).toFixed(1)} 40 0 z" fill="#6B3E26" stroke="${NV}" stroke-width="2.5" stroke-linejoin="round"/>`):'';
+  g.innerHTML=`<g id="pf" style="cursor:grab">${h}${gr}<path d="M${x-24} ${y-8} h48 l-4 13 q-1 4 -6 4 h-28 q-5 0 -6 -4 z" fill="#C9D3DE" ${SK}/><path d="M${x-6} ${y+9} v5 M${x+6} ${y+9} v5" stroke="${NV}" stroke-width="3.5" stroke-linecap="round"/><rect x="${x-36}" y="${y-30}" width="72" height="52" fill="transparent"/></g>`;
+  const w=$('gw');if(w)w.textContent=(PF.lock?'0,0':fmt(PF.g))+' g'}
+function thermo(x,y,T){const f=Math.max(0,Math.min(1,T/90)),c=T>75?'#FF5A4E':T>=60&&T<=70?'#7EE08A':'#FFD23F';
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-46" y="-13" width="92" height="26" rx="13" fill="#fff" stroke="${NV}" stroke-width="3"/><rect x="${(-40+80*60/90).toFixed(1)}" y="-8" width="${(80*10/90).toFixed(1)}" height="16" fill="#7EE08A"/><rect x="-40" y="-4" width="${(80*f).toFixed(1)}" height="8" rx="4" fill="${c}" stroke="${NV}" stroke-width="2"/><rect x="50" y="-13" width="40" height="26" rx="13" fill="${c}" stroke="${NV}" stroke-width="3"/><text x="70" y="5" text-anchor="middle" font-family="Titan One, sans-serif" font-size="12" fill="${NV}">${Math.round(T)}°</text></g>`}
+
 const drawCup=()=>{const g=$('cupg');if(g)g.innerHTML=cupMarkup(S,'cupclip')};
 const surfaceY=()=>surfaceOf(S);
 function renderShelf(){const xs=[314,347,380];$('cupshelf').innerHTML=STN[CT.st].cups.map((ci,k)=>{const m=MINI[ci],x=xs[k];return `<g data-cup="${ci}" style="cursor:pointer"><rect x="${x-16}" y="174" width="32" height="56" rx="8" fill="${S.cup===ci?'#FFD23F':'transparent'}" stroke="${S.cup===ci?NV:'none'}" stroke-width="3"/><g transform="translate(${x} 230)">${m.g}</g><text x="${x}" y="258" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="9.5" fill="${NV}">${m.n}</text></g>`}).join('')}
-function drawItems(){const g=$('items');if(g)g.innerHTML=ITEMS.map(it=>`<g data-item="${it.k}" transform="translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.rot.toFixed(1)})" style="cursor:grab"><rect x="-32" y="-44" width="64" height="84" fill="transparent"/>${it.g}</g>`).join('')}
+function drawItems(){const g=$('items');if(g)g.innerHTML=ITEMS.map(it=>`<g data-item="${it.k}" transform="translate(${it.x.toFixed(1)} ${it.y.toFixed(1)}) rotate(${it.rot.toFixed(1)})" style="cursor:grab"><rect x="-32" y="-44" width="64" height="84" fill="transparent"/>${it.g}${it.temp>15&&!(drag&&drag.it===it)?`<g transform="translate(0 -44)"><rect x="-19" y="-10" width="38" height="19" rx="9.5" fill="${it.temp>75?'#FF5A4E':it.temp>=60&&it.temp<=70?'#7EE08A':'#FFD23F'}" stroke="${NV}" stroke-width="2.5"/><text y="4" text-anchor="middle" font-family="Titan One, sans-serif" font-size="10.5" fill="${NV}">${Math.round(it.temp)}°</text></g>`:''}</g>`).join('')}
 function overCup(x,y){const c=C();return Math.abs(x-200)<c.mw/2+26&&y<c.top-4&&y>c.top-210}
 function inCup(x,y){const c=C();return Math.abs(x-200)<c.mw/2+6&&y>c.top-30&&y<c.bot+10}
 function renderCounterTicket(show){
@@ -566,7 +595,7 @@ function startCounter(cfg){
   app.innerHTML=`<div class="ctr memo" id="ctr"><div class="ticket ctk" id="tk"></div><div class="stagebox">${stageSVG(stOf(cfg.order))}</div><div class="bar"><button class="jl pk" id="serve">SERVİS ET</button><button class="pill" id="reset">Boşalt</button><button class="cb" id="help" aria-label="Nasıl oynanır">?</button><span class="time" id="clock"></span></div></div>`;
   $('pumps').innerHTML=PB.map(p=>`<g data-pump="${p.i}" style="cursor:pointer"><g class="ph"><rect x="${p.x-4}" y="274" width="8" height="24" fill="#fff" stroke="${NV}" stroke-width="3"/><rect x="${p.x-13}" y="266" width="26" height="10" rx="4" fill="${NV}"/><path d="M${p.x+12} 282 h10 v6" fill="none" stroke="${NV}" stroke-width="3.5" stroke-linecap="round"/></g><rect x="${p.x-14}" y="298" width="28" height="100" rx="8" fill="${p.c}" ${SK}/><rect x="${p.x-10}" y="330" width="20" height="30" rx="4" fill="#fff" stroke="${NV}" stroke-width="2.5"/><text x="${p.x}" y="349" text-anchor="middle" font-family="Titan One, sans-serif" font-size="7.5" fill="${NV}">${p.t}</text></g>`).join('');
   $('labels').innerHTML=ITEMS.map(it=>{const w=Math.max(38,it.l.length*5.9+12);return `<rect x="${it.hx-w/2}" y="${it.hy+34}" width="${w}" height="18" rx="9" fill="${NV}"/><text x="${it.hx}" y="${it.hy+47}">${it.l}</text>`}).join('');
-  ITEMS.forEach(it=>{it.x=it.hx;it.y=it.hy;it.rot=0});renderShelf();drawItems();drawCup();
+  ITEMS.forEach(it=>{it.x=it.hx;it.y=it.hy;it.rot=0;it.temp=5});PF=stn==='k'?{g:0,tamp:false,lock:false,used:false,x:PF_REST.x,y:PF_REST.y}:null;pull=null;grinding=false;pfDrag=null;steamNow=false;renderShelf();drawItems();drawCup();drawPF();
   renderCounterTicket(true);if(cfg.own)snd('boom');
   let ml=cfg.memo,left=cfg.make;CT.memo=true;const mlf=()=>{const m=$('ml');if(m)m.textContent='Ezberle! '+ml+' sn'};mlf();
   const endMemo=()=>{const tk=$('tk'),ctr=$('ctr');if(!tk||!ctr)return;CT.memo=false;const a=tk.getBoundingClientRect();ctr.classList.remove('memo');renderCounterTicket(false);const b=tk.getBoundingClientRect();
@@ -577,17 +606,26 @@ function startCounter(cfg){
   const pt=e=>{const p=sc.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(sc.getScreenCTM().inverse())};
   sc.addEventListener('pointerdown',e=>{if(!CT||CT.done||CT.memo)return;ac();const p=pt(e),t=e.target;
     const cu=t.closest('[data-cup]');if(cu){const c=+cu.dataset.cup;if(c!==S.cup){S=fresh(c);snd('pop');renderShelf();drawCup()}return}
-    if(t.closest('#brew')){brewing=true;humOn();try{sc.setPointerCapture(e.pointerId)}catch(_){}return}
+    if(t.closest('#brew')){if(pull)return;if(!PF||!PF.lock){ctoast('Önce hazneyi makineye tak');snd('clink');return}if(PF.used){ctoast('Bu hazne kullanıldı. Öğütücüye geri koy, telve boşalsın');snd('clink');return}pull={v:0,t:0,d:3.2};brewing=true;humOn();return}
+    if(t.closest('#pf')&&PF&&!pull){pfDrag={dx:PF.x-p.x,dy:PF.y-p.y,from:PF.lock?'head':'rest'};if(PF.lock){PF.lock=false;snd('lock')}try{sc.setPointerCapture(e.pointerId)}catch(_){}drawPF();return}
+    if(t.closest('#grind')&&PF){if(PF.lock||PF.x!==PF_REST.x||PF.y!==PF_REST.y){ctoast('Hazneyi öğütücünün altına koy');snd('clink');return}if(PF.used){PF.used=false;PF.g=0;PF.tamp=false;sfx2('knock')}grinding=true;loopOn('grind');try{sc.setPointerCapture(e.pointerId)}catch(_){}return}
+    if(t.closest('#tamper')&&PF){if(PF.lock||PF.x!==PF_REST.x){ctoast('Hazne öğütücünün altında olmalı');return}if(PF.g<=0||PF.used){ctoast('Önce kahve öğüt');snd('clink');return}if(PF.tamp)return;PF.tamp=true;sfx2('tamp');const tp=$('tamper');tp.setAttribute('transform','translate(-39 -6)');later(()=>{const q=$('tamper');if(q)q.removeAttribute('transform')},260);drawPF();return}
     const pu=t.closest('[data-pump]');if(pu){addLiquid(+pu.dataset.pump,1);snd('fis');const ph=pu.querySelector('.ph');ph.style.transform='translateY(7px)';later(()=>ph.style.transform='',120);drawCup();return}
     const tb=t.closest('[data-tub]');if(tb){cube={x:p.x,y:p.y,k:+tb.dataset.tub};try{sc.setPointerCapture(e.pointerId)}catch(_){}snd('pop');drawCube();return}
     if(t.closest('#bucket')){cube={x:p.x,y:p.y,k:'ice'};try{sc.setPointerCapture(e.pointerId)}catch(_){}snd('clink');drawCube();return}
     const g=t.closest('[data-item]');if(g){const it=ITEMS.find(i=>i.k===g.dataset.item);if(it.shake){openShaker();return}if(it.stir){openStirrer();return}if(it.blend){openMixer();return}if(it.chunk){cube={x:p.x,y:p.y,k:it.chunk};try{sc.setPointerCapture(e.pointerId)}catch(_){}snd('pop');drawCube();return}drag={it,dx:it.x-p.x,dy:it.y-p.y,px:p.x,py:p.y};try{sc.setPointerCapture(e.pointerId)}catch(_){}}});
   sc.addEventListener('pointermove',e=>{if(!CT)return;const p=pt(e);
     if(cube){cube.x=p.x;cube.y=p.y;drawCube();return}
+    if(pfDrag){PF.x=Math.max(30,Math.min(370,p.x+pfDrag.dx));PF.y=Math.max(20,Math.min(600,p.y+pfDrag.dy));drawPF();return}
     if(drag){const it=drag.it;it.x=Math.max(10,Math.min(390,p.x+drag.dx));it.y=Math.max(20,Math.min(600,p.y+drag.dy));
       if(it.stir&&inCup(it.x,it.y+20)&&total()>0){S.stir+=Math.hypot(p.x-drag.px,p.y-drag.py);if(S.stir>380&&!S.stirred){S.stirred=true;mixState(S);snd('pop');drawCup()}else if(Math.random()<.15)snd('clink')}
       drag.px=p.x;drag.py=p.y}});
-  const release=()=>{if(brewing){brewing=false;humOff()}
+  const release=()=>{if(grinding){grinding=false;loopOff('grind')}
+    if(pfDrag){const d=pfDrag;pfDrag=null;const nh=Math.abs(PF.x-PF_HEAD.x)<55&&Math.abs(PF.y-PF_HEAD.y)<50,nr=Math.abs(PF.x-PF_REST.x)<55&&Math.abs(PF.y-PF_REST.y)<50;
+      const toRest=()=>{PF.x=PF_REST.x;PF.y=PF_REST.y;PF.lock=false;if(PF.used){PF.used=false;PF.g=0;PF.tamp=false;sfx2('knock')}};
+      if(nh){if(PF.used){ctoast('Bu hazne kullanıldı. Öğütücüye geri koy, telve boşalsın');toRest()}else if(PF.g<=0){ctoast('Hazne boş, önce kahve öğüt');toRest()}else if(!PF.tamp){ctoast('Önce kahveyi bastır');toRest()}else{PF.x=PF_HEAD.x;PF.y=PF_HEAD.y;PF.lock=true;sfx2('lock')}}
+      else if(nr||d.from==='rest'||PF.used)toRest();else{PF.x=PF_HEAD.x;PF.y=PF_HEAD.y;PF.lock=true;sfx2('lock')}
+      drawPF()}
     if(cube){if(Math.abs(cube.x-200)<C().mw/2+6&&cube.y<C().bot-10&&cube.y>C().top-70){if(cube.k==='ice'){S.ice++;snd('clink');later(()=>snd('clink'),90)}else{addLiquid(cube.k,1);snd(cube.k===11?'pop':'scoop')}drawCup()}cube=null;const d=$('drag');if(d)d.innerHTML=''}
     if(drag){const it=drag.it;drag=null;it.rot=0;const sx=it.x,sy=it.y,st=performance.now();const back=n=>{const k=Math.min(1,(n-st)/220);it.x=sx+(it.hx-sx)*k;it.y=sy+(it.hy-sy)*k;if(k<1)requestAnimationFrame(back)};requestAnimationFrame(back)}};
   sc.addEventListener('pointerup',release);sc.addEventListener('pointercancel',release);
@@ -595,23 +633,29 @@ function startCounter(cfg){
 }
 function drawCube(){const d=$('drag');if(!d)return;if(!cube){d.innerHTML='';return}const x=cube.x,y=cube.y;
   d.innerHTML=cube.k==='ice'?`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="4" fill="#fff" fill-opacity=".9" stroke="#9fc9e0" stroke-width="2"/>`:cube.k===11?`<circle cx="${x}" cy="${y}" r="10" fill="#f3e08a" stroke="#d9c25a" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="3" fill="#d9c25a"/>`:`<path d="M${x-18} ${y+6} h36 l-6 26 h-24z" fill="#b8c4ce"/><circle cx="${x}" cy="${y}" r="15" fill="${ING[cube.k][1]}" stroke="#2a1810" stroke-opacity=".2" stroke-width="2"/>`}
-function stopCounter(){if(!CT)return;CT.ints.forEach(clearInterval);CT=null;brewing=false;humOff();pourSet(null);drag=null;cube=null;document.body.classList.remove('fit');$('ov').innerHTML=''}
+function stopCounter(){if(!CT)return;CT.ints.forEach(clearInterval);CT=null;brewing=false;pull=null;grinding=false;pfDrag=null;steamNow=false;loopOff('grind');loopOff('steam');humOff();pourSet(null);drag=null;cube=null;document.body.classList.remove('fit');$('ov').innerHTML=''}
 function serveCounter(){if(!CT||CT.done)return;CT.done=true;const r=scoreMade(CT.cfg.order,S),cb=CT.cfg.onDone;r.made=serMade(S);snd('stamp');stopCounter();cb(r)}
-function showHelp(){$('ov').innerHTML=`<div class="card"><h2 style="font-size:26px;margin-bottom:8px">Nasıl hazırlanır</h2><p class="chip" style="font-size:15px;line-height:1.6">Bardak: raftaki bardaklardan birine dokun. Espresso: kırmızı düğmeyi basılı tut. Dondurma: dolaptaki kaptan topu bardağa sürükle (her top 1 ölçü). Muz: kâseden dilimi bardağa sürükle. Sürahiler, sos ve süsler: bardağın üstüne sürükle ve tut. Şurup: pompaya dokun (şurup hacim kaplamaz). Buz: kovadan bardağa sürükle. Karıştırmak için kaşığa dokun: telefonu yuvarlak çevir ya da parmağınla daire çiz; çalkalamak için shaker'a dokun. Milkshake tezgâhında mikser var: düğmeyi 4–5,5 saniye basılı tut. Bardağın yanındaki çizgiler ölçüyü gösterir; ±0,25 ölçü fark kusursuz sayılır.</p><div class="actions"><button class="go" id="hclose">Tamam</button></div></div>`;$('hclose').onclick=()=>{$('ov').innerHTML=''}}
+function showHelp(){$('ov').innerHTML=`<div class="card"><h2 style="font-size:26px;margin-bottom:8px">Nasıl hazırlanır</h2><p class="chip" style="font-size:15px;line-height:1.6">Bardak: raftaki bardaklardan birine dokun. Espresso: hazne öğütücünün altındayken ÖĞÜT'e basılı tut (1 shot = 7–9 g), BASTIR'a dokun, hazneyi makineye sürükleyip tak, kırmızı BAS'a dokun. Her hazne 1 ölçü espresso verir; 2 shot için hazneyi öğütücüye geri koy (telve boşalır) ve tekrarla. Süt: buzsuz kahvelerde sürahiyi sağdaki buhar çubuğunun altına tut, 60–70°'de çek; buzlularda soğuk dök. Dondurma: dolaptaki kaptan topu bardağa sürükle (her top 1 ölçü). Muz: kâseden dilimi bardağa sürükle. Sürahiler, sos ve süsler: bardağın üstüne sürükle ve tut. Şurup: pompaya dokun (şurup hacim kaplamaz). Buz: kovadan bardağa sürükle. Karıştırmak için kaşığa dokun: telefonu yuvarlak çevir ya da parmağınla daire çiz; çalkalamak için shaker'a dokun. Milkshake tezgâhında mikser var: düğmeyi 4–5,5 saniye basılı tut. Bardağın yanındaki çizgiler ölçüyü gösterir; ±0,25 ölçü fark kusursuz sayılır.</p><div class="actions"><button class="go" id="hclose">Tamam</button></div></div>`;$('hclose').onclick=()=>{$('ov').innerHTML=''}}
 let lt=performance.now();
 function loop(n){const dt=Math.min(.05,(n-lt)/1000);lt=n;
   if(CT&&!CT.done&&$('sc')){let st='',changed=false;const nd=$('needle');
-    if(nd){if(brewing){addLiquid(0,RATE[0]*dt);changed=true;const sy=surfaceY().toFixed(1);st+=`<path d="M196 236 V${sy} M204 236 V${sy}" stroke="#3b1f12" stroke-width="3.5"/>`;nd.setAttribute('transform',`rotate(${60+Math.sin(n/90)*6} 160 95)`)}
+    if(nd){if(pull){pull.t+=dt;if(pull.t>.4){const dv=Math.min(dt/pull.d,1-pull.v);pull.v+=dv;addLiquid(0,dv);changed=true;const sy=surfaceY().toFixed(1);st+=`<path d="M194 246 V${sy} M206 246 V${sy}" stroke="#3b1f12" stroke-width="3"/>`}nd.setAttribute('transform',`rotate(${60+Math.sin(n/90)*6} 160 95)`);
+      if(pull.v>=1){pull=null;brewing=false;humOff();sfx2('tis');tisT=n;if(PF){PF.used=true;S.shots=S.shots||[];S.shots.push(Math.round(PF.g*10)/10)}drawPF()}}
     else nd.setAttribute('transform','rotate(0 160 95)');
     $('brewin').setAttribute('r',brewing?14:18)}
+    if(tisT>0&&n-tisT<700){const k=(n-tisT)/700;for(let i=0;i<4;i++)st+=`<circle cx="${(184+i*11+Math.sin(n/70+i)*4).toFixed(1)}" cy="${(238-k*50-i*6).toFixed(1)}" r="${(6+k*10).toFixed(1)}" fill="#fff" fill-opacity="${(.85*(1-k)).toFixed(2)}" stroke="${NV}" stroke-opacity="${(.5*(1-k)).toFixed(2)}" stroke-width="2"/>`}
+    if(grinding&&PF){PF.g=Math.min(25,PF.g+dt*4.5);PF.tamp=false;drawPF();for(let i=0;i<5;i++)st+=`<circle cx="${(52+Math.random()*8).toFixed(1)}" cy="${(186+Math.random()*10).toFixed(1)}" r="1.8" fill="#6B3E26"/>`;$('grindin').setAttribute('r',(9+Math.sin(n/30)).toFixed(1))}
+    {let stm=false;
     if(drag){const it=drag.it,over=overCup(it.x,it.y);
-      if(it.ing!=null){it.rot=over?-38:0;if(over){addLiquid(it.ing,RATE[it.ing]*dt);changed=true;const col=ING[it.ing][1],sx=it.x-22,d=`M${sx.toFixed(1)} ${(it.y-18).toFixed(1)} Q${((sx+200)/2).toFixed(1)} ${(it.y-6).toFixed(1)} 200 ${surfaceY().toFixed(1)}`;st+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${it.ing===7?4:7}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#7a5d4b" stroke-opacity=".25" stroke-width="1.5"/>`;}}
+      if(it.ing!=null&&CT.st==='k'&&MILKS.includes(it.ing)&&Math.abs(it.x-305)<30&&Math.abs(it.y-298)<40){stm=true;it.rot=0;it.temp=Math.min(99,it.temp+dt*13);for(let i=0;i<5;i++)st+=`<circle cx="${(300+Math.sin(n/60+i*1.7)*14).toFixed(1)}" cy="${(it.y-30-((n/6+i*18)%46)).toFixed(1)}" r="${(4+((n/6+i*18)%46)/7).toFixed(1)}" fill="#fff" fill-opacity=".8" stroke="${NV}" stroke-opacity=".35" stroke-width="1.5"/>`;st+=thermo(Math.min(it.x-20,292),it.y-66,it.temp)}
+      else if(it.ing!=null){it.rot=over?-38:0;if(over){const v=RATE[it.ing]*dt;addLiquid(it.ing,v);if(MILKS.includes(it.ing)){S.mtS+=it.temp*v;S.mtA+=v}changed=true;const col=ING[it.ing][1],sx=it.x-22,d=`M${sx.toFixed(1)} ${(it.y-18).toFixed(1)} Q${((sx+200)/2).toFixed(1)} ${(it.y-6).toFixed(1)} 200 ${surfaceY().toFixed(1)}`;st+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${it.ing===7?4:7}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#7a5d4b" stroke-opacity=".25" stroke-width="1.5"/>`;}}
       else if(it.gar!=null){it.rot=over?(it.gar===1||it.gar===2?160+Math.sin(n/60)*14:-30):0;if(over&&!S.gar[it.gar]){S.gp[it.gar]+=dt;
           if(it.gar===1||it.gar===2)for(let i=0;i<4;i++)st+=`<circle cx="${(180+Math.random()*40).toFixed(1)}" cy="${(it.y+10+Math.random()*Math.max(0,surfaceY()-it.y-10)).toFixed(1)}" r="2" fill="${it.gar===1?'#a0522d':'#4a2a1a'}"/>`;
           else if(it.gar!==4)st+=`<path d="M${it.x-8} ${it.y-10} Q${(it.x+200)/2} ${it.y} 200 ${surfaceY()-8}" fill="none" stroke="${it.gar===0?'#fffdf7':'#c9772f'}" stroke-width="5" stroke-linecap="round"/>`;
           if(S.gp[it.gar]>.7){S.gar[it.gar]=1;snd('pop');changed=true}}}
       else{const ins=it.stir&&inCup(it.x,it.y+20);it.rot=ins?Math.sin(n/80)*20:0;
         if(ins&&!S.stirred&&total()>0){const c=C(),f=Math.min(1,S.stir/380),a=f*2*Math.PI,cy=c.top-14;st+=`<circle cx="200" cy="${cy}" r="14" fill="#fffaf0" stroke="#e3d3c2" stroke-width="3"/><path d="M200 ${cy-14} A14 14 0 ${a>Math.PI?1:0} 1 ${(200+14*Math.sin(a)).toFixed(1)} ${(cy-14*Math.cos(a)).toFixed(1)}" fill="none" stroke="#ff7a2f" stroke-width="4" stroke-linecap="round"/>`}}}
+    if(stm!==steamNow){steamNow=stm;stm?loopOn('steam'):loopOff('steam')}}
     $('stream').innerHTML=st;if(changed)drawCup();drawItems();pourSet(drag&&drag.it.ing!=null&&overCup(drag.it.x,drag.it.y)?drag.it.ing:null)}
   else if(PS.k!=null)pourSet(null);
   requestAnimationFrame(loop)}
@@ -721,8 +765,11 @@ function scoreMade(o,st){let E=0;const rows=[],notes=[];
   [['Bardak',CUPS[o.cup].n,CUPS[st.cup].n,o.cup===st.cup],['Buz',o.ice?'3–6 küp':'Buzsuz',st.ice?st.ice+' küp':'Buzsuz',iceOk],['Yöntem',METH[o.meth],METH[meth],o.meth===meth]].forEach(r=>{if(!r[3]){E++;notes.push(r[0].toLowerCase()+' yanlış')}rows.push([r[0],r[1],r[2],r[3]?'':'yanlış',r[3]])});
   GAR.forEach((g,i)=>{if(!o.gar[i]&&!st.gar[i])return;const ok=o.gar[i]===st.gar[i];if(!ok)E++;rows.push([g,o.gar[i]?'var':'yok',st.gar[i]?'var':'yok',ok?'':(st.gar[i]?'fazla':'eksik'),ok])});
   {const mm=st.blended?3:st.shaken?0:-1,bd=BAND[mm];if(bd&&o.meth===mm&&st.lv!=null&&st.lv>=0&&(st.lv<bd[0]||st.lv>bd[1])){const lab=mm===3?'Mikser':'Çalkalama',w=st.lv<bd[0]?(mm===3?'kısa, topaklı':'az'):(mm===3?'uzun, sulandı':'fazla');E++;notes.push(lab.toLowerCase()+' '+w);rows.push([lab,mm===3?'4–5,5 sn':'yeşil bölge',mm===3?fmt(st.lv*.08)+' sn':Math.round(st.lv)+'%',w,false])}}
+  let xp=0;
+  if(st.shots&&st.shots.length){xp++;const bad=st.shots.filter(g=>g<7||g>9),w=bad.some(g=>g<7)?'sulu':'acı';if(bad.length){E++;notes.push('espresso '+w)}rows.push(['Espresso dozu','7–9 g',st.shots.map(g=>fmt(g)+' g').join(' + '),bad.length?w:'',!bad.length])}
+  if(REC[o.base].st==='k'&&st.mtA>.2){xp++;const T=Math.round(st.mtS/st.mtA),ok=o.ice?T<30:T>=60&&T<=70,w=o.ice?'sıcak':T>75?'yanmış':T>70?'fazla sıcak':'soğuk';if(!ok){E++;notes.push('süt '+w)}rows.push(['Süt sıcaklığı',o.ice?'Soğuk':'60–70°',T+'°',ok?'':w,ok])}
   if(st.spill){E++;notes.unshift('taştı');rows.push(['Taşma','yok','taştı','yanlış',false])}
-  const parts=o.amt.filter(v=>v).length+3+sum(o.gar),acc=Math.max(0,1-E/parts);
+  const parts=o.amt.filter(v=>v).length+3+sum(o.gar)+xp,acc=Math.max(0,1-E/parts);
   return {acc,E:Math.round(E*10)/10,rows,note:notes.slice(0,2).join(', ')}}
 /* yapılan içeceği taşınabilir hale getir: [bardak, 8 miktar×10, buz, yöntem, 4 süs, taşma, karışık, çalkalama%] */
 const serMade=st=>[st.cup,...st.amt.map(v=>Math.round(v*10)),Math.min(st.ice,20),st.blended?3:st.shaken?0:st.stirred?1:2,...st.gar,st.spill?1:0,st.mixed?1:0,st.lv==null?-1:Math.round(st.lv)];
