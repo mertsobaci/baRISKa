@@ -97,6 +97,31 @@ body .ctr .bar #reset,body .ctr .bar #help{flex:none}
 .hcard h2 span{color:#FF4FA3;-webkit-text-stroke:1.5px var(--ol)}
 .hcard p{margin:0;font-weight:900;font-size:15px}
 .hok{min-height:64px;font-size:28px;-webkit-text-stroke:1.2px var(--ol)}
+
+/* ---------- eski kartlar yeni stilde ---------- */
+body .card{background:#fff;border:4px solid var(--ol);border-radius:24px;box-shadow:0 6px 0 var(--ol);color:var(--ol);padding:16px}
+body .card .title{font-family:'Titan One',sans-serif;font-weight:400;font-size:28px;line-height:1.1;color:var(--ol);margin:0 0 10px}
+body .card .sub{color:var(--ol);font-weight:800;opacity:.85}
+body .card .chip{color:var(--ol);opacity:.8;font-weight:800}
+body .card .actions button:not(.jl){min-height:50px;border-radius:999px;border:3px solid var(--ol);background:#fff;color:var(--ol);font-weight:900;box-shadow:0 4px 0 var(--ol);padding:0 18px}
+#ov{background:rgba(27,42,107,.55)}
+.cmp>div{background:#E3F5FD;border:3px solid var(--ol);border-radius:18px;padding:8px}
+.cmp .lab{color:var(--ol);font-weight:900}
+.cmp b{font-family:'Titan One',sans-serif;font-weight:400;font-size:17px;color:var(--ol)}
+.cmp b.g0{color:#D7263D}.cmp b.g3{color:#1F9D5B}
+.card .dh{font-family:'Titan One',sans-serif;font-weight:400;font-size:19px}
+.card .diffs li{background:#FFF0F5;border:2.5px solid var(--ol);border-radius:14px;font-weight:800}
+.card .diffs li .no{color:#D7263D;font-weight:900}
+.card p.ok{color:#1F9D5B;font-weight:900;font-size:17px}
+.sky .big2{min-height:62px;font-size:24px}
+.sbtns{display:flex;gap:10px}.sbtns .pill{flex:1;height:50px}
+.waitv{justify-content:center}
+.wlist{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.wlist span{background:#fff;border:3px solid var(--ol);border-radius:999px;padding:5px 12px;font-weight:900;opacity:.5}
+.wlist span.dn{background:#7EE08A;opacity:1}
+.wtime{margin:14px auto 0;display:inline-flex;align-items:center;gap:8px;font-weight:900}
+.wtime b{background:#FFD23F;border:3px solid var(--ol);border-radius:999px;padding:3px 12px;font-family:'Titan One',sans-serif;font-weight:400;font-size:20px}
+.hlist{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-weight:800;font-size:14.5px;line-height:1.4}.hlist li{background:#E3F5FD;border:2.5px solid var(--ol);border-radius:14px;padding:7px 10px}
 </style>
 </head>
 <body>
@@ -679,7 +704,7 @@ function drawCube(){const d=$('drag');if(!d)return;if(!cube){d.innerHTML='';retu
   d.innerHTML=cube.k==='ice'?`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="4" fill="#fff" fill-opacity=".9" stroke="#9fc9e0" stroke-width="2"/>`:cube.k===11?`<circle cx="${x}" cy="${y}" r="10" fill="#f3e08a" stroke="#d9c25a" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="3" fill="#d9c25a"/>`:`<path d="M${x-18} ${y+6} h36 l-6 26 h-24z" fill="#b8c4ce"/><circle cx="${x}" cy="${y}" r="15" fill="${ING[cube.k][1]}" stroke="#2a1810" stroke-opacity=".2" stroke-width="2"/>`}
 function stopCounter(){if(!CT)return;CT.ints.forEach(clearInterval);CT=null;brewing=false;pull=null;grinding=false;pfDrag=null;steamNow=false;loopOff('grind');loopOff('steam');humOff();pourSet(null);drag=null;cube=null;document.body.classList.remove('fit');$('ov').innerHTML=''}
 function serveCounter(){if(!CT||CT.done)return;if(CT.ovEnd&&$('ov').innerHTML){try{CT.ovEnd()}catch(e){}}if(!CT)return;CT.done=true;const r=scoreMade(CT.cfg.order,S),cb=CT.cfg.onDone;r.made=serMade(S);snd('stamp');stopCounter();cb(r)}
-function showHelp(){$('ov').innerHTML=`<div class="card"><h2 style="font-size:26px;margin-bottom:8px">Nasıl hazırlanır</h2><p class="chip" style="font-size:15px;line-height:1.6">Bardak: raftaki bardaklardan birine dokun. Espresso: hazne öğütücünün altındayken ÖĞÜT'e basılı tut (1 shot = 7–9 g), BASTIR'a dokun, hazneyi makineye sürükleyip tak, kırmızı BAS'a dokun. Her hazne 1 ölçü espresso verir; 2 shot için hazneyi öğütücüye geri koy (telve boşalır) ve tekrarla. Süt: buzsuz kahvelerde sürahiyi sağdaki buhar çubuğunun altına tut, 60–70°'de çek; buzlularda soğuk dök. Dondurma: dolaptaki kaptan topu bardağa sürükle (her top 1 ölçü). Muz: kâseden dilimi bardağa sürükle. Sürahiler, sos ve süsler: bardağın üstüne sürükle ve tut. Şurup: pompaya dokun (şurup hacim kaplamaz). Buz: kovadan bardağa sürükle. Karıştırmak için kaşığa dokun: telefonu yuvarlak çevir ya da parmağınla daire çiz; çalkalamak için shaker'a dokun. Milkshake tezgâhında mikser var: düğmeyi basılı tut, çizgi yeşildeyken bırak. Bardağın yanındaki çizgiler ölçüyü gösterir; ±0,25 ölçü fark kusursuz sayılır.</p><div class="actions"><button class="go" id="hclose">Tamam</button></div></div>`;$('hclose').onclick=()=>{$('ov').innerHTML=''}}
+function showHelp(){$('ov').innerHTML=`<div class="card"><h2 class="title">Nasıl hazırlanır</h2><ul class="hlist"><li>Bardak: raftaki bardaklardan birine dokun.</li><li>Espresso: hazne öğütücünün altındayken ÖĞÜT'e basılı tut (1 shot = 7–9 g), BASTIR'a dokun, hazneyi makineye sürükleyip tak, kırmızı BAS'a dokun.</li><li>Her hazne 1 ölçü espresso verir; 2 shot için hazneyi öğütücüye geri koy (telve boşalır) ve tekrarla.</li><li>Süt: buzsuz kahvelerde sürahiyi sağdaki buhar çubuğunun altına tut, 60–70°'de çek; buzlularda soğuk dök.</li><li>Dondurma: dolaptaki kaptan topu bardağa sürükle (her top 1 ölçü).</li><li>Muz: kâseden dilimi bardağa sürükle.</li><li>Sürahiler, sos ve süsler: bardağın üstüne sürükle ve tut.</li><li>Şurup: pompaya dokun (şurup hacim kaplamaz).</li><li>Buz: kovadan bardağa sürükle.</li><li>Karıştırmak için kaşığa dokun: telefonu yuvarlak çevir ya da parmağınla daire çiz; çalkalamak için shaker'a dokun.</li><li>Milkshake tezgâhında mikser var: düğmeyi basılı tut, çizgi yeşildeyken bırak.</li><li>Bardağın yanındaki çizgiler ölçüyü gösterir; ±0,25 ölçü fark kusursuz sayılır.</li></ul><div class="actions"><button class="jl yl" id="hclose" style="min-height:56px;font-size:22px;flex:1">TAMAM</button></div></div>`;$('hclose').onclick=()=>{$('ov').innerHTML=''}}
 let lt=performance.now();
 function loop(n){const dt=Math.min(.05,(n-lt)/1000);lt=n;
   if(CT&&!CT.done&&$('sc')){let st='',changed=false;const nd=$('needle');
@@ -1010,7 +1035,7 @@ function testMode(prev){stop();hud.textContent='Deneme modu';cur=prev?clone(prev
 let TMEMO=3;
 function testMake(o){hud.textContent='Deneme modu';
   startCounter({order:o,own:false,memo:TMEMO,make:G.make,book:G.book,onDone:r=>{const g=grade(r.acc);
-    app.innerHTML=`<div class="card"><h2 class="title">Deneme sonucu · ${GN[g[0]]}</h2>${compareHTML(o,madeState(r.made),r)}<div class="actions"><button class="go" id="tagain">Aynısını tekrar yap</button><button id="tedit">Siparişi değiştir</button><button id="tmenu">Ana menü</button></div></div>`;
+    document.body.classList.add('skyview');app.innerHTML=`${CLOUDS}<div class="sky"><h1 class="skt" style="text-align:center">DENEME SONUCU</h1><div class="card">${compareHTML(o,madeState(r.made),r)}</div><button class="jl pk big2" id="tagain" style="-webkit-text-stroke:1.2px var(--ol)">AYNISINI TEKRAR YAP</button><div class="sbtns"><button class="pill" id="tedit">Siparişi değiştir</button><button class="pill" id="tmenu">Ana menü</button></div></div>`;
     $('tagain').onclick=()=>testMake(o);$('tedit').onclick=()=>testMode(o);$('tmenu').onclick=setup}});
   const bar=document.querySelector('.ctr .bar');if(bar){bar.insertAdjacentHTML('beforeend','<button id="texit" aria-label="Denemeden çık">✕</button>');$('texit').onclick=()=>testMode(o)}}
 
@@ -1112,7 +1137,7 @@ function makeTurn(){
   if(isBot(m)){book(botMake(ord.o,BOTG.bots[m],own));return makeTurn()}
   (BOTG?(n,w,f)=>f():handoff)(G.names[m],`Hazırlama zamanı · önce ${G.memo} sn siparişi ezberle, sonra ${G.make} sn hazırla`,()=>{hudSet('Hazırlayan: '+G.names[m]);
     startCounter({order:ord.o,own,memo:G.memo,make:G.make,book:G.book,onDone:r=>{book(r);
-      app.innerHTML=`<div class="card"><h2 class="title">Servis edildi</h2>${compareHTML(ord.o,madeState(r.made),r)}<div class="actions"><button class="go" id="cont">Devam</button></div></div>`;$('cont').onclick=makeTurn}})});
+      document.body.classList.add('skyview');app.innerHTML=`${CLOUDS}<div class="sky"><h1 class="skt" style="text-align:center">SERVİS EDİLDİ!</h1><div class="card">${compareHTML(ord.o,madeState(r.made),r)}</div><button class="jl yl big2" id="cont">DEVAM</button></div>`;$('cont').onclick=makeTurn}})});
 }
 function boardHTML(pl,useNew){const mx=Math.max(1,...pl.map(p=>p.s)),o=[...pl].sort((a,b)=>b.s-a.s);
   return `<div class="board">${o.map((x,r)=>`<div><span>${r+1}.</span><span>${esc(x.n)}${x.j!=null?` <span class="chip">· ${x.j} jeton</span>`:''}<div class="w" data-w="${Math.max(3,x.s/mx*100)}" style="width:${Math.max(3,(useNew?x.s:x.ps)/mx*100)}%"></div></span><span>${x.s}</span></div>`).join('')}</div>`}
@@ -1273,11 +1298,11 @@ function onlineOrder(S2,pl){stop();cur=fromRec(Math.floor(Math.random()*REC.leng
   const tick=()=>{const k=Math.max(0,Math.ceil((ON.dl-Date.now())/1000)),t=$('t');if(t){t.textContent=k;t.classList.toggle('low',k<=5)}if(k<=0){clearInterval(timer);send()}};
   timer=setInterval(tick,250);tick()}
 function waiting(title,sub,wk,extra){stop();ON.wk=wk;
-  app.innerHTML=`<div class="card" style="text-align:center;padding-block:clamp(30px,6vw,70px)"><h2 class="title">${esc(title)}</h2><p class="sub" style="margin-inline:auto">${esc(sub)}</p>
-  ${wk?'<div id="wl" class="seats" style="position:static;justify-content:center"></div><p class="chip" style="margin-top:14px">Kalan süre: <span id="t"></span> sn</p>':''}${extra?`<div style="text-align:left;max-width:520px;margin:0 auto">${extra}</div>`:''}</div>`;
+  document.body.classList.add('skyview');app.innerHTML=`${CLOUDS}<div class="sky waitv"><h1 class="skt" style="text-align:center">${esc(title)}</h1><div class="card" style="text-align:center"><p class="sub" style="margin:0 auto">${esc(sub)}</p>
+  ${wk?'<div id="wl" class="wlist"></div><div class="wtime">Kalan süre <b id="t"></b> sn</div>':''}${extra?`<div style="text-align:left;margin-top:12px">${extra}</div>`:''}</div></div>`;
   if(wk){updateWaiting();const f=()=>{const t=$('t');if(t)t.textContent=Math.max(0,Math.ceil((ON.dl-Date.now())/1000))};f();timer=setInterval(f,500)}}
 function updateWaiting(){const wl=$('wl'),S2=ON.S;if(!wl||!S2||!ON.wk)return;const rid=ridOf(S2);
-  wl.innerHTML=S2.p.map(p=>{const v=presOf(p.k)[ON.wk],done=Array.isArray(v)&&v[0]===rid;return`<span style="${done?'':'opacity:.45'}">${done?'✓ ':''}${esc(cleanName(p.n))}</span>`}).join('')}
+  wl.innerHTML=S2.p.map(p=>{const v=presOf(p.k)[ON.wk],done=Array.isArray(v)&&v[0]===rid;return`<span class="${done?'dn':''}">${done?'✓ ':'… '}${esc(cleanName(p.n))}</span>`}).join('')}
 function onlineResults(S2){stop();const res=Array.isArray(S2.res)?S2.res:[];
   const rows=res.map(x=>({mk:nameOf(S2,x.m),nm:String(x.nm||''),fr:nameOf(S2,x.f),own:x.f===x.m,d:+x.d||0,e:+x.e||0,a:+x.a||0,gl:Math.max(0,Math.min(3,+x.gl||0)),pts:+x.pts||0,b:+x.b||0,nt:String(x.nt||'')}));
   const pl=S2.p.map(p=>({n:cleanName(p.n),s:+p.s||0,ps:+p.ps||0,j:S2.set.budget?+p.j||0:null})),top=[...pl].sort((a,b)=>b.s-a.s)[0];
