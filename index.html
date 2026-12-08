@@ -392,7 +392,7 @@ const errsO=(a,b)=>sum(a.amt.map((v,i)=>Math.abs(v-b.amt[i])))+(a.cup!==b.cup)+(
 const mods=o=>errsO(REC[o.base],o),diff=o=>REC[o.base].lvl+mods(o);
 const unit=i=>PUMP.includes(i)?'pompa':i===11?'porsiyon':COUNT.includes(i)?'top':'ölçü';
 const exact=i=>PUMP.includes(i)||COUNT.includes(i);
-function ticketList(o){const li=[];o.amt.forEach((v,i)=>{if(v)li.push(`${ING[i][0]} ${v} ${unit(i)}`)});if(REC[o.base].st==='k'&&MILKS.some(i=>o.amt[i]))li.push(o.ice?'Soğuk süt':'Sıcak süt 60–70°');li.push(CUPS[o.cup].n,ICE[o.ice],METH[o.meth]);o.gar.forEach((v,i)=>{if(v)li.push(GAR[i])});return li}
+function ticketList(o){const li=[];o.amt.forEach((v,i)=>{if(v)li.push(`${ING[i][0]} ${v} ${unit(i)}`)});if(REC[o.base].st==='k'&&HOTM.some(i=>o.amt[i]))li.push(o.ice?'Soğuk süt':'Sıcak süt 60–70°');li.push(CUPS[o.cup].n,ICE[o.ice],METH[o.meth]);o.gar.forEach((v,i)=>{if(v)li.push(GAR[i])});return li}
 function diffList(o){const b=fromRec(o.base),li=[];
   o.amt.forEach((v,i)=>{if(v!==b.amt[i])li.push(v?`${ING[i][0]} ${b.amt[i]?b.amt[i]+' → ':''}${v} ${unit(i)}`:`${ING[i][0]} yok`)});
   if(o.cup!==b.cup)li.push(CUPS[o.cup].n);if(o.ice!==b.ice)li.push(ICE[o.ice]);if(o.meth!==b.meth)li.push(METH[o.meth]);
@@ -574,7 +574,7 @@ const ITEMS_S=[
  {k:'spoon',stir:true,hx:280,hy:562,l:'Kaşık',g:SPOON_G},{k:'mixer',blend:true,hx:352,hy:562,l:'Mikser',g:MIXER_G}];
 let ITEMS=ITEMS_K;
 let drag=null,brewing=false,cube=null,lastPour=0,PF=null,pull=null,grinding=false,pfDrag=null,tisT=-1,steamNow=false;
-const PF_REST={x:60,y:204},PF_HEAD={x:200,y:232},MILKS=[1,2,3];
+const PF_REST={x:60,y:204},PF_HEAD={x:200,y:232},MILKS=[1,2,3],HOTM=[1,2];
 function ctoast(t){const d=document.createElement('div');d.className='toast up';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
 const LOOPS={};
 function loopOn(k){const a=ac();if(!a||LOOPS[k])return;try{const g=a.createGain();g.connect(a.destination);let src;
@@ -666,7 +666,7 @@ function loop(n){const dt=Math.min(.05,(n-lt)/1000);lt=n;
     {let stm=false;
     if(drag){const it=drag.it,over=overCup(it.x,it.y);
       if(it.ing!=null&&CT.st==='k'&&MILKS.includes(it.ing)&&Math.abs(it.x-305)<30&&Math.abs(it.y-298)<40){stm=true;it.rot=0;it.temp=Math.min(99,it.temp+dt*13);for(let i=0;i<5;i++)st+=`<circle cx="${(300+Math.sin(n/60+i*1.7)*14).toFixed(1)}" cy="${(it.y-30-((n/6+i*18)%46)).toFixed(1)}" r="${(4+((n/6+i*18)%46)/7).toFixed(1)}" fill="#fff" fill-opacity=".8" stroke="${NV}" stroke-opacity=".35" stroke-width="1.5"/>`;st+=thermo(Math.min(it.x-20,292),it.y-66,it.temp)}
-      else if(it.ing!=null){it.rot=over?-38:0;if(over){const v=RATE[it.ing]*dt;addLiquid(it.ing,v);if(MILKS.includes(it.ing)){S.mtS+=it.temp*v;S.mtA+=v}changed=true;const col=ING[it.ing][1],sx=it.x-22,d=`M${sx.toFixed(1)} ${(it.y-18).toFixed(1)} Q${((sx+200)/2).toFixed(1)} ${(it.y-6).toFixed(1)} 200 ${surfaceY().toFixed(1)}`;st+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${it.ing===7?4:7}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#7a5d4b" stroke-opacity=".25" stroke-width="1.5"/>`;}}
+      else if(it.ing!=null){it.rot=over?-38:0;if(over){const v=RATE[it.ing]*dt;addLiquid(it.ing,v);if(HOTM.includes(it.ing)){S.mtS+=it.temp*v;S.mtA+=v}changed=true;const col=ING[it.ing][1],sx=it.x-22,d=`M${sx.toFixed(1)} ${(it.y-18).toFixed(1)} Q${((sx+200)/2).toFixed(1)} ${(it.y-6).toFixed(1)} 200 ${surfaceY().toFixed(1)}`;st+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${it.ing===7?4:7}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#7a5d4b" stroke-opacity=".25" stroke-width="1.5"/>`;}}
       else if(it.gar!=null){it.rot=over?(it.gar===1||it.gar===2?160+Math.sin(n/60)*14:-30):0;if(over&&!S.gar[it.gar]){S.gp[it.gar]+=dt;
           if(it.gar===1||it.gar===2)for(let i=0;i<4;i++)st+=`<circle cx="${(180+Math.random()*40).toFixed(1)}" cy="${(it.y+10+Math.random()*Math.max(0,surfaceY()-it.y-10)).toFixed(1)}" r="2" fill="${it.gar===1?'#a0522d':'#4a2a1a'}"/>`;
           else if(it.gar!==4)st+=`<path d="M${it.x-8} ${it.y-10} Q${(it.x+200)/2} ${it.y} 200 ${surfaceY()-8}" fill="none" stroke="${it.gar===0?'#fffdf7':'#c9772f'}" stroke-width="5" stroke-linecap="round"/>`;
@@ -1026,7 +1026,7 @@ function botMake(o,lv,own){const L=BOT_LV[lv],fg=own?0:L.forget,rec=fromRec(o.ba
   if(t.meth===0||t.meth===3){const b=BAND[t.meth],z=wpick([2,1,0],L.zone),hi=Math.random()<.5;
     st.lv=z===2?b[1]+Math.random()*(b[2]-b[1]):z===1?(hi?b[2]+Math.random()*(b[3]-b[2]):b[0]+Math.random()*(b[1]-b[0])):(hi?b[3]+2+Math.random()*8:Math.max(5,b[0]-2-Math.random()*20))}
   if(stOf(o)==='k'){const sh=Math.round(st.amt[0]);st.shots=[];for(let k=0;k<sh;k++)st.shots.push(Math.round((8+gauss()*L.gsd)*10)/10);
-    const m=sum(MILKS.map(i=>st.amt[i]));if(m>0){const T=t.ice?(Math.random()<L.cold?62:6):Math.round(65+gauss()*L.tsd);st.mtS=T*m;st.mtA=m}}
+    const m=sum(HOTM.map(i=>st.amt[i]));if(m>0){const T=t.ice?(Math.random()<L.cold?62:6):Math.round(65+gauss()*L.tsd);st.mtS=T*m;st.mtA=m}}
   st.spill=Math.random()<L.spill;
   const r=scoreMade(o,st);r.made=serMade(st);return r}
 function testHub(){stop();hud.textContent='Deneme';
