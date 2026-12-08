@@ -63,6 +63,17 @@ body .ctr .bar #reset,body .ctr .bar #help{flex:none}
 .mbig{min-height:62px;font-size:24px;flex:1}
 .jl.pk.mbig{-webkit-text-stroke:1.2px var(--ol)}
 @media (max-height:700px){.mhint p{font-size:12.5px}.mic{width:36px;height:36px}.mbig{min-height:54px;font-size:21px}.mnote{display:none}.mov{gap:9px}}
+
+/* ---------- bot listesi ---------- */
+.blist{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.brow{display:flex;align-items:center;gap:8px;background:#E3F5FD;border:3px solid var(--ol);border-radius:16px;padding:6px 8px}
+.bnm{font-weight:900;font-size:15px;width:92px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bseg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.bseg button{min-height:38px;padding:0 4px;border-radius:10px;border:2.5px solid var(--ol);background:#fff;font-weight:900;font-size:13px;color:var(--ol)}
+.bseg button[aria-pressed=true]{background:#FFD23F}
+.bseg button[data-bl=zor][aria-pressed=true]{background:#FF4FA3;color:#fff}
+.bseg button[data-bl=kolay][aria-pressed=true]{background:#7EE08A}
+.brow .cb{flex:none}
 </style>
 </head>
 <body>
@@ -879,10 +890,11 @@ const HOME_HTML=`<div style="width: 390px; height: 844px; box-sizing: border-box
 function fitHome(){const b=document.querySelector('.homebox');if(b)b.style.setProperty('--hs',Math.min(innerWidth/390,innerHeight/844))}
 addEventListener('resize',fitHome);
 function setup(){
+  if(BOTG){G.names=BOTG.saved;BOTG=null}
   stop();leaveRoom();hud.textContent='';document.body.classList.add('homeview');
   app.innerHTML=`<div class="homewrap"><div class="homebox">${HOME_HTML}</div></div>`;fitHome();
   const go=f=>()=>{snd('pop');document.body.classList.remove('homeview');f()};
-  $('kur').onclick=go(hostSetup);$('kat').onclick=go(()=>joinScreen(''));$('test').onclick=go(()=>testMode());$('ayar').onclick=go(settingsScreen);
+  $('kur').onclick=go(hostSetup);$('kat').onclick=go(()=>joinScreen(''));$('test').onclick=go(testHub);$('ayar').onclick=go(settingsScreen);
   $('prof').onclick=()=>toast('Profil yakında');$('shop').onclick=()=>toast('Mağaza yakında');
 }
 const CLOUDS=`<div class="clouds" aria-hidden="true">${[[120,-40,120,44,0],[420,'70%',150,52,-6],[700,-60,130,46,-3]].map(([t,l,w,h,d])=>`<div class="h-cl" style="top:${t}px;left:${typeof l==='number'?l+'px':l};width:${w}px;height:${h}px;animation-delay:${d}s"></div>`).join('')}</div>`;
@@ -971,10 +983,78 @@ function testMake(o){hud.textContent='Deneme modu';
     app.innerHTML=`<div class="card"><h2 class="title">Deneme sonucu · ${GN[g[0]]}</h2>${compareHTML(o,madeState(r.made),r)}<div class="actions"><button class="go" id="tagain">Aynısını tekrar yap</button><button id="tedit">Siparişi değiştir</button><button id="tmenu">Ana menü</button></div></div>`;
     $('tagain').onclick=()=>testMake(o);$('tedit').onclick=()=>testMode(o);$('tmenu').onclick=setup}});
   const bar=document.querySelector('.ctr .bar');if(bar){bar.insertAdjacentHTML('beforeend','<button id="texit" aria-label="Denemeden çık">✕</button>');$('texit').onclick=()=>testMode(o)}}
+
+/* ================= botlar (deneme modunda tek kişilik oyun) ================= */
+const BOT_LV={kolay:{n:'Kolay',forget:.38,slip:.15,noise:.28,zone:[.4,.4,.2],gsd:1.6,tsd:9,cold:.2,spill:.06},
+  orta:{n:'Orta',forget:.22,slip:.08,noise:.18,zone:[.62,.3,.08],gsd:.9,tsd:5,cold:.08,spill:.02},
+  zor:{n:'Zor',forget:.07,slip:.03,noise:.09,zone:[.82,.16,.02],gsd:.45,tsd:2.5,cold:.02,spill:0}};
+const BOT_NAMES=['Fıstık','Lokum','Pamuk','Kurabiye','Bisküvi','Badem','Tarçın','Fındık','Kaju','Kestane','Mocha','Vanilya'];
+let BOTG=null,BOTSET=null;
+const isBot=i=>!!(BOTG&&BOTG.bots[i]);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const wpick=(a,w)=>{let t=Math.random()*sum(w);for(let i=0;i<a.length;i++){t-=w[i];if(t<=0)return a[i]}return a.at(-1)};
+/* Siparişi insan gibi zorlaştır: her adım bir jeton; zor bot akılda kalması güç, küçük değişiklikleri seçer */
+function botMutate(o,tgt,lv){const rec=fromRec(o.base),N=STN[stOf(o)];let guard=0;
+  while(mods(o)<tgt&&guard++<300){const c=[];
+    [...N.liq,...PUMP].forEach(i=>{const mx=PUMP.includes(i)?3:4;[-1,1].forEach(d=>{const nv=o.amt[i]+d;if(nv<0||nv>mx)return;if(Math.abs(nv-rec.amt[i])<=Math.abs(o.amt[i]-rec.amt[i]))return;if(!PUMP.includes(i)&&d>0&&vol(o)+1>CUPS[o.cup].cap)return;if(i===0&&nv===0)return;
+      const subtle=rec.amt[i]>0||PUMP.includes(i);c.push({w:lv==='zor'?(subtle?3:1):lv==='orta'?2:1,f:()=>{o.amt[i]=nv}})})});
+    N.gar.forEach(i=>{if(o.gar[i]===rec.gar[i])c.push({w:lv==='kolay'?3:2,f:()=>{o.gar[i]=1-o.gar[i]}})});
+    if(o.ice===rec.ice)c.push({w:lv==='kolay'?3:1,f:()=>{o.ice=1-o.ice}});
+    if(o.meth===rec.meth)N.meth.forEach(m=>{if(m!==o.meth)c.push({w:lv==='zor'?1.5:1,f:()=>{o.meth=m}})});
+    if(o.cup===rec.cup)N.cups.forEach(k=>{if(k!==o.cup&&vol(o)<=CUPS[k].cap)c.push({w:lv==='kolay'?2:1,f:()=>{o.cup=k}})});
+    if(!c.length)break;wpick(c,c.map(x=>x.w)).f()}
+  return o}
+function botOrder(p){const lv=BOTG.bots[p],left=R.jet[p],rl=Math.max(1,G.rounds-R.round+1);let tgt;
+  if(!G.budget)tgt=lv==='kolay'?rnd(0,3):lv==='orta'?rnd(2,4):rnd(3,5);
+  else if(lv==='kolay')tgt=Math.min(left,Math.random()<.35?rnd(0,1):rnd(2,7));      // kolay bot ölçüp biçmez
+  else{const per=left/rl;tgt=Math.min(left,Math.max(0,lv==='zor'?Math.round(per):Math.round(per+rnd(-1,1))))} // jetonu turlara eşit böler
+  const pool=REC.map((_,i)=>i),used=R.orders.map(x=>x.o.base),base=wpick(pool,pool.map(i=>(lv==='kolay'?1:lv==='zor'?REC[i].lvl*1.6:REC[i].lvl)*(used.includes(i)?.2:1)));
+  return botMutate(fromRec(base),tgt,lv)}
+/* Bot hazırlar: değişiklikleri unutabilir, ölçüyü kaçırabilir, kıvamı tutturamayabilir */
+function botMake(o,lv,own){const L=BOT_LV[lv],fg=own?0:L.forget,rec=fromRec(o.base),t=clone(o);
+  t.amt=t.amt.map((v,i)=>v!==rec.amt[i]&&Math.random()<fg?rec.amt[i]:v);
+  ['cup','ice','meth'].forEach(k=>{if(t[k]!==rec[k]&&Math.random()<fg)t[k]=rec[k]});
+  t.gar=t.gar.map((v,i)=>v!==rec.gar[i]&&Math.random()<fg?rec.gar[i]:v);
+  t.amt=t.amt.map((v,i)=>{if(exact(i)){if(Math.random()<L.slip)return Math.max(0,v+(v&&Math.random()<.5?-1:1));return v}if(!v)return 0;return Math.max(0,Math.round((v+gauss()*L.noise)*10)/10)});
+  if(Math.random()<L.slip){const i=pick(STN[stOf(o)].gar);t.gar[i]=1-t.gar[i]}
+  const st=stateFromOrder(t);st.ice=t.ice?rnd(3,6):0;st.shaken=t.meth===0;st.stirred=t.meth===1;st.blended=t.meth===3;
+  if(t.meth===0||t.meth===3){const b=BAND[t.meth],z=wpick([2,1,0],L.zone),hi=Math.random()<.5;
+    st.lv=z===2?b[1]+Math.random()*(b[2]-b[1]):z===1?(hi?b[2]+Math.random()*(b[3]-b[2]):b[0]+Math.random()*(b[1]-b[0])):(hi?b[3]+2+Math.random()*8:Math.max(5,b[0]-2-Math.random()*20))}
+  if(stOf(o)==='k'){const sh=Math.round(st.amt[0]);st.shots=[];for(let k=0;k<sh;k++)st.shots.push(Math.round((8+gauss()*L.gsd)*10)/10);
+    const m=sum(MILKS.map(i=>st.amt[i]));if(m>0){const T=t.ice?(Math.random()<L.cold?62:6):Math.round(65+gauss()*L.tsd);st.mtS=T*m;st.mtA=m}}
+  st.spill=Math.random()<L.spill;
+  const r=scoreMade(o,st);r.made=serMade(st);return r}
+function testHub(){stop();hud.textContent='Deneme';
+  app.innerHTML=skyShell('DENEME',`
+  <button class="jl yl mode" id="tone"><span style="flex-shrink:0;width:72px;display:flex;justify-content:center">${MCH.cup('#fff')}</span><span><b>TEK İÇECEK DENE</b><small>Bir sipariş seç, tezgâhta hazırla</small></span></button>
+  <button class="jl pk mode" id="tbot"><span style="flex-shrink:0;width:72px;display:flex;justify-content:center;font-size:40px">🤖</span><span><b>BOTLARLA OYNA</b><small>Tek başına tam oyun: botlar sipariş verir ve hazırlar</small></span></button>`);
+  $('bk').onclick=setup;$('tone').onclick=()=>{snd('pop');document.body.classList.remove('skyview');testMode()};$('tbot').onclick=()=>{snd('pop');botSetup()}}
+function botSetup(){stop();hud.textContent='Botlarla oyna';
+  BOTSET=BOTSET||{me:(G.names[0]||'Ben'),bots:['kolay','orta','zor']};
+  app.innerHTML=skyShell('BOTLARLA OYNA',`
+  <div class="wcard"><h3>SEN</h3><div class="plist"><div><input type="text" id="bme" maxlength="14" value="${esc(BOTSET.me)}" aria-label="Adın"></div></div></div>
+  <div class="wcard"><h3>BOTLAR</h3><div class="blist" id="bl"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${['kolay','orta','zor'].map(k=>`<button class="pill" data-badd="${k}" style="height:48px;flex:1">+ ${BOT_LV[k].n}</button>`).join('')}</div></div>
+  ${rulesCard()}
+  <button class="jl pk" id="bstart" style="min-height:62px;font-size:26px;-webkit-text-stroke:1.2px var(--ol)">BAŞLAT</button>`);
+  $('bk').onclick=testHub;bindRules();
+  const nm=i=>BOT_NAMES[i%BOT_NAMES.length];
+  const draw=()=>{$('bl').innerHTML=BOTSET.bots.map((k,i)=>`<div class="brow"><span class="bnm">🤖 ${nm(i)}</span><div class="bseg">${['kolay','orta','zor'].map(l=>`<button data-bi="${i}" data-bl="${l}" aria-pressed="${k===l}">${BOT_LV[l].n}</button>`).join('')}</div><button class="cb" data-brm="${i}" aria-label="Botu çıkar" ${BOTSET.bots.length<=1?'disabled':''}>✕</button></div>`).join('');
+    document.querySelectorAll('[data-badd]').forEach(b=>b.disabled=BOTSET.bots.length>=9)};draw();
+  $('bme').oninput=e=>{BOTSET.me=e.target.value};
+  app.onclick=e=>{const a=e.target.closest('[data-badd]');if(a&&!a.disabled){BOTSET.bots.push(a.dataset.badd);snd('pop');draw();return}
+    const l=e.target.closest('[data-bl]');if(l){BOTSET.bots[+l.dataset.bi]=l.dataset.bl;snd('tick');draw();return}
+    const r=e.target.closest('[data-brm]');if(r&&!r.disabled){BOTSET.bots.splice(+r.dataset.brm,1);snd('pop');draw()}};
+  $('bstart').onclick=()=>{app.onclick=null;snd('pop');document.body.classList.remove('skyview');
+    const me=(BOTSET.me||'').trim()||'Ben';BOTG={saved:BOTG?BOTG.saved:[...G.names],bots:[null,...BOTSET.bots]};
+    G.names=[me,...BOTSET.bots.map((k,i)=>nm(i)+' · '+BOT_LV[k].n)];
+    R={round:1,score:G.names.map(()=>0),jet:G.names.map(()=>G.rounds*4),orders:[],made:[]};orderTurn()}}
 const hudSet=t=>hud.textContent=`Tur ${R.round}/${G.rounds} · ${t}`;
 function orderTurn(){
   const p=R.orders.length;if(p>=G.names.length)return deal();
-  handoff(G.names[p],'Sipariş zamanı',()=>{hudSet('Sipariş: '+G.names[p]);cur=fromRec(Math.floor(Math.random()*REC.length));
+  if(isBot(p)){const o=botOrder(p);if(G.budget)R.jet[p]-=mods(o);R.orders.push({from:p,o});return orderTurn()}
+  (BOTG?(n,w,f)=>f():handoff)(G.names[p],'Sipariş zamanı',()=>{hudSet('Sipariş: '+G.names[p]);cur=fromRec(Math.floor(Math.random()*REC.length));
     orderScreen(G.names[p]+', siparişini ver','Bu içeceği herhangi biri hazırlayabilir, sen de.',cur,G.budget?R.jet[p]:null,()=>{if(G.budget)R.jet[p]-=mods(cur);R.orders.push({from:p,o:clone(cur)});snd('pop');orderTurn()})});
 }
 function deal(){const a=G.names.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -995,10 +1075,12 @@ function dealAnim(names,next){
 function makeTurn(){
   const m=R.made.length;if(m>=G.names.length)return results();
   const ord=R.orders[R.assign[m]],own=ord.from===m;
-  handoff(G.names[m],`Hazırlama zamanı · önce ${G.memo} sn siparişi ezberle, sonra ${G.make} sn hazırla`,()=>{hudSet('Hazırlayan: '+G.names[m]);
-    startCounter({order:ord.o,own,memo:G.memo,make:G.make,book:G.book,onDone:r=>{const d=diff(ord.o),g=grade(r.acc),pts=Math.round(d*g[2]);let bonus=0;R.score[m]+=pts;
+  const book=r=>{const d=diff(ord.o),g=grade(r.acc),pts=Math.round(d*g[2]);let bonus=0;R.score[m]+=pts;
       if(G.bonus&&ord.from!==m&&g[0]>=2){bonus=Math.ceil(d*.3);R.score[ord.from]+=bonus}
-      R.made.push({m,from:ord.from,name:REC[ord.o.base].name,d,e:r.E,acc:r.acc,g,pts,bonus,note:r.note,o:ord.o,made:r.made,rows:r.rows});
+      R.made.push({m,from:ord.from,name:REC[ord.o.base].name,d,e:r.E,acc:r.acc,g,pts,bonus,note:r.note,o:ord.o,made:r.made,rows:r.rows})};
+  if(isBot(m)){book(botMake(ord.o,BOTG.bots[m],own));return makeTurn()}
+  (BOTG?(n,w,f)=>f():handoff)(G.names[m],`Hazırlama zamanı · önce ${G.memo} sn siparişi ezberle, sonra ${G.make} sn hazırla`,()=>{hudSet('Hazırlayan: '+G.names[m]);
+    startCounter({order:ord.o,own,memo:G.memo,make:G.make,book:G.book,onDone:r=>{book(r);
       app.innerHTML=`<div class="card"><h2 class="title">Servis edildi</h2>${compareHTML(ord.o,madeState(r.made),r)}<div class="actions"><button class="go" id="cont">Devam</button></div></div>`;$('cont').onclick=makeTurn}})});
 }
 function boardHTML(pl,useNew){const mx=Math.max(1,...pl.map(p=>p.s)),o=[...pl].sort((a,b)=>b.s-a.s);
