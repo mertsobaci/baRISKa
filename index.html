@@ -1014,7 +1014,7 @@ function setup(){
   coachEnd();if(BOTG){G.names=BOTG.saved;BOTG=null}
   stop();leaveRoom();hud.textContent='';document.body.classList.add('homeview');
   app.innerHTML=`<div class="homewrap"><div class="homebox">${HOME_HTML}</div></div>`;fitHome();
-  const go=f=>()=>{snd('pop');document.body.classList.remove('homeview');f()};
+  const go=f=>()=>{snd('pop');$('ov').innerHTML='';document.body.classList.remove('homeview');f()};
   $('kur').onclick=go(hostSetup);$('kat').onclick=go(()=>joinScreen(''));$('test').onclick=go(testHub);$('ayar').onclick=go(settingsScreen);
   $('prof').onclick=go(()=>profileScreen('TİP'));$('shop').onclick=go(()=>profileScreen('AKSESUAR'));
   if(!ME.tutSeen&&!window.__tutAsk&&!location.hash){window.__tutAsk=1;$('ov').innerHTML=`<div class="card" style="text-align:center"><div style="line-height:0">${avSVG(ME.a,110,'goz')}</div><h2 class="title" style="margin-top:8px">İlk kez mi oynuyorsun?</h2><p class="sub" style="margin:0 auto 14px">5 dakikalık öğretici her şeyi adım adım gösterir.</p><div class="actions" style="flex-direction:column"><button class="jl pk" id="tyes" style="min-height:56px;font-size:21px;width:100%;-webkit-text-stroke:1px var(--ol)">ÖĞRETİCİYİ BAŞLAT</button><button class="pill" id="tno" style="height:46px">Sonra (Deneme menüsünde)</button></div></div>`;
