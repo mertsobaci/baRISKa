@@ -158,6 +158,23 @@ body .card .actions button:not(.jl){min-height:50px;border-radius:999px;border:3
 .pnote{margin:10px 0 0;font-weight:900;font-size:13px;background:#fff;border:3px solid var(--ol);border-radius:14px;padding:8px 10px}
 .pti svg{max-height:64px}
 .pcols .pcol{width:100%!important;max-width:none!important;flex:none;justify-self:stretch}
+
+/* ---------- öğretici ---------- */
+#coach{position:fixed;inset:0;z-index:60;pointer-events:none}
+.cring{position:fixed;border:4px solid #FF4FA3;border-radius:18px;box-shadow:0 0 0 4px #fff,0 0 0 9999px rgba(27,42,107,.22);animation:cpulse 1.1s ease-in-out infinite;transition:left .15s,top .15s,width .15s,height .15s}
+@keyframes cpulse{50%{border-color:#FFD23F}}
+body.calm .cring{animation:none}
+.cbub{position:fixed;left:12px;right:12px;max-width:460px;margin:0 auto;background:#fff;border:4px solid var(--ol);border-radius:20px;box-shadow:0 6px 0 var(--ol);padding:12px 14px;pointer-events:auto;color:var(--ol);font-family:Nunito,sans-serif;font-weight:800;font-size:15px;line-height:1.35;box-sizing:border-box}
+.cbub.cbtop{top:max(10px,env(safe-area-inset-top))}.cbub.cbbot{bottom:calc(84px + env(safe-area-inset-bottom))}
+.cbub b{font-weight:900;color:#D72F84}
+.cbr{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+.cbx{background:none!important;border:0!important;box-shadow:none!important;padding:0;min-height:0;height:auto;font-weight:900;font-size:12px;color:var(--ol);opacity:.6;text-decoration:underline;width:auto}
+.cbub .cnext{min-height:44px;height:44px;font-size:17px;padding:0 18px;width:auto!important;flex:none}
+.cwait{font-weight:900;font-size:13px;background:#FFD23F;border:2.5px solid var(--ol);border-radius:999px;padding:4px 10px;text-align:center}
+.tutv{justify-content:center;gap:14px}.tutav{align-self:center;line-height:0}
+.tutc h3{margin:0}.tutc p{margin:8px 0 0;font-weight:800;font-size:16px;line-height:1.45}
+.tdots{display:flex;gap:6px;justify-content:center;margin-top:14px}.tdots i{width:10px;height:10px;border-radius:50%;background:#C9D3DE;border:2px solid var(--ol)}.tdots i.on{background:#FF4FA3}
+.jl.gn{background:#7EE08A;box-shadow:inset 0 -6px 0 #4FBF5E,0 5px 0 var(--ol)}
 </style>
 </head>
 <body>
@@ -994,12 +1011,14 @@ const HOME_HTML=`<div style="width: 390px; height: 844px; box-sizing: border-box
 function fitHome(){const b=document.querySelector('.homebox');if(b)b.style.setProperty('--hs',Math.min(innerWidth/390,innerHeight/844))}
 addEventListener('resize',fitHome);
 function setup(){
-  if(BOTG){G.names=BOTG.saved;BOTG=null}
+  coachEnd();if(BOTG){G.names=BOTG.saved;BOTG=null}
   stop();leaveRoom();hud.textContent='';document.body.classList.add('homeview');
   app.innerHTML=`<div class="homewrap"><div class="homebox">${HOME_HTML}</div></div>`;fitHome();
   const go=f=>()=>{snd('pop');document.body.classList.remove('homeview');f()};
   $('kur').onclick=go(hostSetup);$('kat').onclick=go(()=>joinScreen(''));$('test').onclick=go(testHub);$('ayar').onclick=go(settingsScreen);
   $('prof').onclick=go(()=>profileScreen('TİP'));$('shop').onclick=go(()=>profileScreen('AKSESUAR'));
+  if(!ME.tutSeen&&!window.__tutAsk&&!location.hash){window.__tutAsk=1;$('ov').innerHTML=`<div class="card" style="text-align:center"><div style="line-height:0">${avSVG(ME.a,110,'goz')}</div><h2 class="title" style="margin-top:8px">İlk kez mi oynuyorsun?</h2><p class="sub" style="margin:0 auto 14px">5 dakikalık öğretici her şeyi adım adım gösterir.</p><div class="actions" style="flex-direction:column"><button class="jl pk" id="tyes" style="min-height:56px;font-size:21px;width:100%;-webkit-text-stroke:1px var(--ol)">ÖĞRETİCİYİ BAŞLAT</button><button class="pill" id="tno" style="height:46px">Sonra (Deneme menüsünde)</button></div></div>`;
+    $('tyes').onclick=()=>{$('ov').innerHTML='';snd('pop');document.body.classList.remove('homeview');tutStart()};$('tno').onclick=()=>{$('ov').innerHTML='';ME.tutSeen=true;saveMe()}}
 }
 const CLOUDS=`<div class="clouds" aria-hidden="true">${[[120,-40,120,44,0],[420,'70%',150,52,-6],[700,-60,130,46,-3]].map(([t,l,w,h,d])=>`<div class="h-cl" style="top:${t}px;left:${typeof l==='number'?l+'px':l};width:${w}px;height:${h}px;animation-delay:${d}s"></div>`).join('')}</div>`;
 function skyShell(t,body){document.body.classList.add('skyview');return `${CLOUDS}<div class="sky"><div class="skh"><button class="rb" id="bk" aria-label="Geri">${ico('back',22)}</button><h1 class="skt">${t}</h1></div>${body}</div>`}
@@ -1058,7 +1077,7 @@ function cupsParse(code){if(typeof code!=='string'||!code||code.length>20)return
 function loadMe(){let m=null;try{m=JSON.parse(localStorage.getItem('bariska.me')||'null')}catch(e){}
   const d={name:'',a:{t:'kupa',c:'#FFD23F',f:'gulen',h:'',g:''},cups:['','','',''],coins:0,owned:[],games:[]};if(!m||typeof m!=='object')return d;
   const a=avParse(avCode(Object.assign({},d.a,m.a||{})))||d.a;
-  return {name:cleanName(m.name||'').replace(/^Oyuncu$/,''),a,coins:Math.max(0,Math.floor(+m.coins||0)),owned:Array.isArray(m.owned)?m.owned.filter(k=>AV.PRICE[k]):[],games:Array.isArray(m.games)?m.games.slice(-30):[],cups:cupsParse(cupsCode(Array.isArray(m.cups)?m.cups.slice(0,4).map(c=>AV.COLORS.includes(c)?c:''):[]))||['','','',''],custom:!!m.custom,last:m.last&&typeof m.last.gid==='string'&&m.last.c&&Array.isArray(m.last.c.rows)?m.last:null}}
+  return {name:cleanName(m.name||'').replace(/^Oyuncu$/,''),a,coins:Math.max(0,Math.floor(+m.coins||0)),owned:Array.isArray(m.owned)?m.owned.filter(k=>AV.PRICE[k]):[],games:Array.isArray(m.games)?m.games.slice(-30):[],cups:cupsParse(cupsCode(Array.isArray(m.cups)?m.cups.slice(0,4).map(c=>AV.COLORS.includes(c)?c:''):[]))||['','','',''],custom:!!m.custom,tutSeen:!!m.tutSeen,last:m.last&&typeof m.last.gid==='string'&&m.last.c&&Array.isArray(m.last.c.rows)?m.last:null}}
 let ME=loadMe();
 const saveMe=()=>{try{localStorage.setItem('bariska.me',JSON.stringify(ME))}catch(e){}};
 const owns=k=>!k||!AV.PRICE[k]||ME.owned.includes(k);
@@ -1230,11 +1249,101 @@ function botMake(o,lv,own){const L=BOT_LV[lv],fg=own?0:L.forget,rec=fromRec(o.ba
     const m=sum(HOTM.map(i=>st.amt[i]));if(m>0){const T=t.ice?(Math.random()<L.cold?62:6):Math.round(65+gauss()*L.tsd);st.mtS=T*m;st.mtA=m}}
   st.spill=Math.random()<L.spill;
   const r=scoreMade(o,st);r.made=serMade(st);return r}
+
+/* ================= öğretici ================= */
+let COACH=null;
+function coachEnd(){if(!COACH)return;clearInterval(COACH.tm);const c=$('coach');if(c)c.remove();COACH=null}
+function coachRun(steps,onEnd){coachEnd();
+  const box=document.createElement('div');box.id='coach';box.innerHTML='<div class="cring" id="cring" hidden></div><div class="cbub" id="cbub"></div>';document.body.appendChild(box);
+  COACH={steps,i:-1,onEnd,tm:0};
+  const show=()=>{const st=COACH.steps[COACH.i];if(st.enter)try{st.enter()}catch(e){}
+    $('cbub').innerHTML=`<div class="cbt">${st.t}</div><div class="cbr"><button class="cbx" id="cbx">Öğreticiden çık</button>${st.done?'<span class="cwait">'+(st.w||'Dene bakalım')+' 👆</span>':'<button class="jl yl cnext" id="cnext">'+(st.btn||'İLERİ')+'</button>'}</div>`;
+    $('cbx').onclick=()=>{coachEnd();stopCounter();setup()};if(!st.done)$('cnext').onclick=()=>{snd('pop');next()};place()};
+  const next=()=>{COACH.i++;if(COACH.i>=COACH.steps.length){const f=COACH.onEnd;coachEnd();f&&f();return}show()};
+  const place=()=>{if(!COACH)return;const st=COACH.steps[COACH.i],ring=$('cring'),bub=$('cbub');let el=null;try{el=st.el&&st.el()}catch(e){}
+    if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect(),p=8;if(r.width||r.height){ring.hidden=false;Object.assign(ring.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px'});
+        const low=r.top+r.height/2>innerHeight*.5;bub.classList.toggle('cbtop',st.pos?st.pos==='top':low);bub.classList.toggle('cbbot',st.pos?st.pos!=='top':!low)}else ring.hidden=true}
+    else{ring.hidden=true;bub.classList.toggle('cbtop',st.pos==='top');bub.classList.toggle('cbbot',st.pos!=='top')}};
+  COACH.tm=setInterval(()=>{if(!COACH)return;const st=COACH.steps[COACH.i];place();let ok=false;try{ok=st.done&&st.done()}catch(e){}if(ok){snd('stamp');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}next()}},160);
+  next()}
+const Q=s=>document.querySelector(s),svgEl=s=>document.querySelector('#sc '+s);
+function tutStart(){stop();coachEnd();try{ME.tutSeen=true;saveMe()}catch(e){}tutIntro()}
+function tutIntro(){hud.textContent='Öğretici';const P=[
+  ['HOŞ GELDİN!','Bariska bir parti oyunu: herkes birbirine içecek siparişi verir, sonra herkes kendine düşen siparişi hazırlar. Bu öğretici 5 dakikada her şeyi gösterecek.'],
+  ['1 · SİPARİŞ','Her turda bir içecek seçip siparişini verirsin. İstersen jeton harcayıp tarifte değişiklik yaparsın: her değişiklik 1 jeton ve siparişi zorlaştırır.'],
+  ['2 · KARIŞTIRMA','Adisyonlar karışıp dağıtılır. Kendi yazdığın sipariş sana dönebilir! Zor bir sipariş seni de vurabilir.'],
+  ['3 · EZBER','Sana düşen siparişi kısa bir süre görürsün: içeceğin adı ve sadece eklenen değişiklikler. Ezberle, sonra tezgâha geç.'],
+  ['4 · TEZGÂH','Hazırlarken adisyonda standart tarif görünür, değişiklikleri aklından yaparsın. Ne kadar doğru, o kadar puan. Zor sipariş daha çok puan getirir.']];
+  let i=0;const draw=()=>{document.body.classList.add('skyview');app.innerHTML=`${CLOUDS}<div class="sky tutv"><div class="skh"><button class="rb" id="bk" aria-label="Geri">${ico('back',22)}</button><h1 class="skt">ÖĞRETİCİ</h1></div>
+    <div class="tutav">${avSVG(ME.a,120,i===2?'saskin':i===4?'kahkaha':null)}</div><div class="wcard tutc"><h3>${P[i][0]}</h3><p>${P[i][1]}</p><div class="tdots">${P.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>
+    <button class="jl pk big2" id="tnx" style="-webkit-text-stroke:1.2px var(--ol)">${i<P.length-1?'İLERİ':'HADİ BAŞLAYALIM'}</button></div>`;
+    $('bk').onclick=()=>{if(i>0){i--;draw()}else setup()};$('tnx').onclick=()=>{snd('pop');if(i<P.length-1){i++;draw()}else tutOrder()}};draw()}
+function tutOrder(){const o=fromRec(1);cur=o;
+  orderScreen('Öğretici','Bir Latte siparişi verelim ve bir değişiklik ekleyelim.',o,4,()=>{snd('pop');coachEnd();tutCoffee(clone(o))});
+  coachRun([
+    {t:'Burası sipariş ekranı. Üstte içeceğin ve <b>zorluk yıldızları</b>, sağ üstte <b>jetonların</b> var. Latte seçili.',el:()=>$('meta')},
+    {t:'<b>MALZEME</b> sekmesine geç.',el:()=>Q('[data-tab="1"]'),done:()=>OTAB===1},
+    {t:'Sütü bir ölçü artır: <b>Süt</b> satırındaki <b>+</b> düğmesine bas. Bu değişiklik 1 jeton harcar ve siparişi zorlaştırır.',el:()=>Q('[data-f=amt][data-i="1"][data-d="1"]'),done:()=>mods(o)>=1},
+    {t:'Yıldızlar arttı! Zor siparişler daha çok puan getirir, ama hazırlayan hata yaparsa kimse kazanmaz. <b>DETAY</b> sekmesinde bardak, buz, yöntem ve süsleri de değiştirebilirsin.',el:()=>Q('[data-tab="2"]')},
+    {t:'Hazırsa <b>GÖNDER</b>.',el:()=>$('ok'),w:'Gönder\'e bas',done:()=>false}])}
+const tutSteps={
+ memo:t=>({t,el:()=>$('tk'),done:()=>!($('ctr')&&$('ctr').classList.contains('memo')),w:'Ezber süresi bitince devam'}),
+ serve:{t:'Bitti! <b>SERVİS ET</b>\'e bas.',el:()=>$('serve'),w:'Servis et',done:()=>!CT||CT.done}};
+function tutCoffee(o){o.cc=myCups();
+  startCounter({order:o,own:false,memo:6,make:900,book:true,onDone:r=>tutResult(o,r,'KAHVE HAZIR!',tutShake)});{const c=$('clock');if(c)c.style.visibility='hidden'}
+  const it=k=>svgEl(`[data-item="${k}"]`),mt=()=>ITEMS.find(i=>i.k==='milk');
+  coachRun([
+    tutSteps.memo('<b>Ezber zamanı.</b> İçeceğin adı ve sadece eklenen değişiklik görünür: Süt 3 → 4 ölçü. Aklında tut!'),
+    {t:'Tezgâh! Üstte adisyonda <b>standart tarif</b> var, değişikliği aklından ekleyeceksin. Sağdaki raftan bardak seçilir; Latte bardağı zaten seçili.',el:()=>$('cupshelf'),pos:'bot'},
+    {t:'<b>Espresso:</b> öğütücüdeki <b>ÖĞÜT</b>\'e basılı tut. Ekrandaki gram <b>7–9 g</b> olunca bırak.',el:()=>$('grind'),done:()=>PF&&PF.g>=6.5&&!grinding,w:'Basılı tut, 7–9 g\'da bırak'},
+    {t:'Şimdi kahveyi sıkıştır: <b>BASTIR</b>\'a dokun.',el:()=>$('tamper'),done:()=>PF&&PF.tamp},
+    {t:'Hazneyi sürükleyip makinenin altına <b>tak</b>.',el:()=>$('pf'),done:()=>PF&&PF.lock,w:'Hazneyi makineye sürükle'},
+    {t:'Kırmızı makinedeki <b>BAS</b>\'a dokun. Espresso akacak, bitince "tıs" sesi gelir. Her hazne 1 ölçü verir; 2 ölçü isteyen tariflerde hazneyi öğütücüye geri koyup tekrarlarsın.',el:()=>$('brew'),done:()=>S.shots&&S.shots.length>=1,w:'BAS\'a dokun, bitmesini bekle'},
+    {t:'<b>Süt ısıt:</b> sıcak kahvelerde süt 60–70° olmalı. Süt sürahisini sağdaki <b>buhar çubuğunun</b> altına sürükle ve termometre yeşile gelene kadar tut.',el:()=>it('milk'),done:()=>mt().temp>=60,w:'Sürahiyi buhar çubuğunun altında tut'},
+    {t:'Şimdi sütü bardağa dök: sürahiyi bardağın üstüne götür ve <b>4. çizgiye</b> kadar tut. (Hatırla: sipariş 4 ölçü süt istiyordu!)',el:()=>$('cupg'),done:()=>S.amt[1]>=3.6,w:'Sütü bardağa dök'},
+    {t:'Son olarak <b>süt köpüğü</b>: 1 ölçü köpüğü bardağa dök.',el:()=>it('foam'),done:()=>S.amt[3]>=.8,w:'Köpüğü dök'},
+    tutSteps.serve])}
+function tutResult(o,r,title,next){const g=grade(r.acc);document.body.classList.add('skyview');
+  app.innerHTML=`${CLOUDS}<div class="sky"><h1 class="skt" style="text-align:center">${title}</h1><div class="card">${compareHTML(o,madeState(r.made),r)}</div><button class="jl pk big2" id="tnx" style="-webkit-text-stroke:1.2px var(--ol)">DEVAM</button></div>`;
+  $('tnx').onclick=()=>{snd('pop');coachEnd();next()};
+  coachRun([{t:`Sonuç: <b>${GN[g[0]]}</b>! Solda adisyon, sağda senin yaptığın. Altta farklar listelenir. Gerçek oyunda puanın: <b>zorluk × doğruluk</b>.`,el:()=>Q('.cmp'),pos:'bot',btn:'DEVAM'}],next)}
+function tutShake(){const o=fromRec(7);o.cc=myCups();
+  startCounter({order:o,own:false,memo:4,make:900,book:true,onDone:r=>tutResult(o,r,'MİLKSHAKE HAZIR!',tutMix)});{const c=$('clock');if(c)c.style.visibility='hidden'}
+  const it=k=>svgEl(`[data-item="${k}"]`);
+  coachRun([
+    tutSteps.memo('Sırada bir <b>Çikolatalı Milkshake</b>. Bu siparişte değişiklik yok, o yüzden sadece adı görünüyor.'),
+    {t:'<b>Dondurma:</b> çikolatalı kaba basılı tut ve parmağını <b>zorlanarak aşağı çek</b>. Halka dolunca top hazır, parmağını kaldırmadan bardağa sürükle. 3 top lazım!',el:()=>svgEl('[data-tub="9"]'),done:()=>S.amt[9]>=3,w:'3 top dondurma'},
+    {t:'Soğuk süt: süt sürahisini bardağa götür, <b>2 ölçü</b> dök. Milkshake\'te süt ısıtılmaz.',el:()=>it('milk'),done:()=>S.amt[1]>=1.7,w:'2 ölçü süt'},
+    {t:'<b>Çikolata sosu</b>ndan 1 ölçü ekle.',el:()=>it('choc'),done:()=>S.amt[7]>=.8,w:'1 ölçü çikolata sosu'},
+    {t:'Şimdi <b>Mikser</b>\'e dokun.',el:()=>it('mixer'),done:()=>!!Q('.mov')},
+    {t:'<b>BASILI TUT</b> düğmesine basılı tut. Çizgiyi <b>yeşil bölgede</b> bırakırsan mükemmel, sarı idare eder, kırmızı kötü. Sonra <b>DÖK</b>.',el:()=>$('run'),pos:'top',done:()=>S.blended,w:'Çalıştır, yeşilde bırak, dök'},
+    {t:'Süsler: <b>Krem şanti</b> ve <b>Kakao</b>yu bardağa sürükle.',el:()=>it('cream'),done:()=>S.gar[0]&&S.gar[2],w:'Krem şanti ve kakao'},
+    tutSteps.serve])}
+function tutMix(){const o=fromRec(6);o.cc=myCups();
+  startCounter({order:o,own:false,memo:0,make:900,book:true,onDone:r=>tutResult(o,r,'HARİKA!',tutOutro)});{const c=$('clock');if(c)c.style.visibility='hidden'}
+  const it=k=>svgEl(`[data-item="${k}"]`);
+  coachRun([
+    {t:'Son alıştırma: <b>çalkalama ve karıştırma</b>. Zaman kazanmak için bu Shaken Espresso\'nun espresso, şurup ve sütünü senin için koyduk.',enter:()=>{S.amt[4]+=1;addLiquid(0,3);addLiquid(2,2);S.shots=[8,8,8];drawCup()},el:()=>$('cupg'),pos:'top'},
+    {t:'Soğuk içecekte önce <b>buz</b>: buz kovasından küpleri bardağa sürükle (2–3 küp).',el:()=>$('bucket'),done:()=>S.ice>=2,w:'Buzu bardağa at'},
+    {t:'Şimdi <b>Shaker</b>\'a dokun.',el:()=>it('shaker'),done:()=>!!Q('.mov')},
+    {t:'Telefonu <b>uzun ve sert salla</b> (ya da shaker\'ı parmağınla sürükle). Çizgi <b>yeşile</b> gelince <b>BARDAĞA DÖK</b>.',el:()=>Q('.mov .meter'),pos:'top',done:()=>S.shaken,w:'Salla, yeşilde dök'},
+    {t:'Bazı tarifler <b>karıştır</b> ister: o zaman <b>Kaşık</b>\'a dokunursun ve telefonu yuvarlak çevirirsin ya da parmağınla büyük daireler çizersin, hep aynı yöne. Bu içecekte gerekmiyor.',el:()=>it('spoon'),btn:'ANLADIM'},
+    tutSteps.serve])}
+function tutOutro(){stopCounter();const P=[
+  ['PUAN VE JETON','Puanın: zorluk × doğruluk. Siparişin başkasına düşer ve iyi yapılırsa sen de bonus alırsın. Jetonların bütün oyun için; turlara iyi böl!'],
+  ['KARAKTERİM','Ana menüde Profil\'den karakterini ve bardaklarını tasarlarsın. Arkadaşlarınla oynadıkça coin kazanır, mağazadan şapka ve gözlük alırsın.'],
+  ['OYNAMAYA HAZIRSIN!','OYUN KUR ile masa aç, arkadaşların KATIL ile kodu girsin. Tek telefonda da sırayla oynayabilirsiniz. Pratik için Deneme\'de botlarla oyna.']];
+  let i=0;const draw=()=>{document.body.classList.add('skyview');app.innerHTML=`${CLOUDS}<div class="sky tutv"><div class="skh"><button class="rb" id="bk" aria-label="Geri">${ico('back',22)}</button><h1 class="skt">ÖĞRETİCİ</h1></div>
+    <div class="tutav">${avSVG(ME.a,120,i===2?'kahkaha':null)}</div><div class="wcard tutc"><h3>${P[i][0]}</h3><p>${P[i][1]}</p><div class="tdots">${P.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div></div>
+    <button class="jl pk big2" id="tnx" style="-webkit-text-stroke:1.2px var(--ol)">${i<P.length-1?'İLERİ':'ANA MENÜ'}</button></div>`;
+    $('bk').onclick=()=>{if(i>0){i--;draw()}else setup()};$('tnx').onclick=()=>{snd('pop');if(i<P.length-1){i++;draw()}else setup()}};draw()}
+
 function testHub(){stop();hud.textContent='Deneme';
   app.innerHTML=skyShell('DENEME',`
   <button class="jl yl mode" id="tone"><span style="flex-shrink:0;width:72px;display:flex;justify-content:center">${MCH.cup('#fff')}</span><span><b>TEK İÇECEK DENE</b><small>Bir sipariş seç, tezgâhta hazırla</small></span></button>
+  <button class="jl gn mode" id="ttut"><span style="flex-shrink:0;width:72px;display:flex;justify-content:center;font-size:40px">🎓</span><span><b>ÖĞRETİCİ</b><small>Her şeyin üstünden adım adım geçelim</small></span></button>
   <button class="jl pk mode" id="tbot"><span style="flex-shrink:0;width:72px;display:flex;justify-content:center;font-size:40px">🤖</span><span><b>BOTLARLA OYNA</b><small>Tek başına tam oyun: botlar sipariş verir ve hazırlar</small></span></button>`);
-  $('bk').onclick=setup;$('tone').onclick=()=>{snd('pop');document.body.classList.remove('skyview');testMode()};$('tbot').onclick=()=>{snd('pop');botSetup()}}
+  $('bk').onclick=setup;$('tone').onclick=()=>{snd('pop');document.body.classList.remove('skyview');testMode()};$('tbot').onclick=()=>{snd('pop');botSetup()};$('ttut').onclick=()=>{snd('pop');tutStart()}}
 function botSetup(){stop();hud.textContent='Botlarla oyna';
   BOTSET=BOTSET||{me:(G.names[0]||'Ben'),bots:['kolay','orta','zor']};
   app.innerHTML=skyShell('BOTLARLA OYNA',`
