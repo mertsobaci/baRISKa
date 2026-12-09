@@ -555,7 +555,7 @@ function cupMarkup(st,clip){
   let sp='';if(st.spill){const l=cx-c.mw/2,r=cx+c.mw/2,col=st.segs.at(-1)?st.segs.at(-1).c:'#fffaf0';sp=`<path d="M${l+2} ${c.top} q-6 30 -10 ${c.bot-c.top-10} q4 6 14 4" fill="${col}" opacity=".8"/><path d="M${r-2} ${c.top} q6 40 8 ${c.bot-c.top-6}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity=".8"/><ellipse cx="${cx}" cy="${c.bot+6}" rx="${c.mw/2+18}" ry="6" fill="${col}" opacity=".6"/>`}
   return `<defs><clipPath id="${clip}"><path d="${cupPath(c)}"/></clipPath></defs>${deco}<path d="${cupPath(c)}" fill="${cc||(paper?'#f3e9db':'#e9f3f7')}" fill-opacity="${cc?(cc==='#FFFFFF'?.7:.42):paper?.5:.35}"/><g clip-path="url(#${clip})">${liq}</g>${paper?`<path d="M${cx-c.mw/2+6} ${c.top+40} L${cx+c.mw/2-6} ${c.top+40} L${cx+c.mw/2-14} ${c.top+92} L${cx-c.mw/2+14} ${c.top+92} Z" fill="#b5835a" fill-opacity=".55"/>`:''}<path d="${cupPath(c)}" fill="none" stroke="${paper?'#b5835a':'#9fb7c4'}" stroke-width="3" stroke-linejoin="round"/>${rim}${ticks}<path d="M${cx-c.mw/2+10} ${c.top+10} L${cx-c.bw/2+8} ${c.bot-18}" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>${top}${sp}`;
 }
-const previewSVG=o=>`<svg viewBox="80 196 250 232" role="img" aria-label="${esc(REC[o.base].name)} önizleme">${cupMarkup(Object.assign(stateFromOrder(o),{cc:o.cc||myCups()}),'pclip')}</svg>`;
+const previewSVG=o=>`<svg viewBox="80 196 250 232" role="img" aria-label="${esc(REC[o.base].name)} önizleme">${cupMarkup(stateFromOrder(o),'pclip')}</svg>`;
 
 /* ================= sipariş ekranı (seçim) ================= */
 let OTAB=0,OST=null;
@@ -1081,7 +1081,7 @@ function profileScreen(tab){stop();hud.textContent='Karakterim';const D={name:ME
     else if(tab==='YÜZ')h=`<div class="pgrid">${AV.FACES.map(f=>tileH(avSVG(Object.assign({},a,{f}),54),AV.FACE_N[f],a.f===f,0,0,`data-k="f" data-v="${f}"`)).join('')}</div>`;
     else if(tab==='BARDAK')h=`<div class="pgrid">${CUPS.map((C,k)=>tileH(cupDemo(k,58),C.n.replace(' bardağı','').replace(' bardak',''),D.ci===k,0,0,`data-k="ci" data-v="${k}"`)).join('')}</div>
       <div class="psec">${esc(CUPS[D.ci].n.toUpperCase())} RENGİ</div><div class="pcols"><button class="pcol std${D.cups[D.ci]?'':' on'}" data-k="cc" data-v="" aria-label="Standart">Standart</button>${AV.COLORS.map(c=>`<button class="pcol${D.cups[D.ci]===c?' on':''}" data-k="cc" data-v="${c}" style="background:${c}" aria-label="Renk"></button>`).join('')}</div>
-      <p class="pnote">Sipariş verdiğinde içeceğin, hazırlayan kim olursa olsun bu bardaklarla hazırlanır.</p>`;
+      <p class="pnote">Tezgâhta içecek hazırlarken hep kendi bardaklarını kullanırsın. Sonuçlarda yaptığın içecekler bu bardaklarla görünür.</p>`;
     else h=`<div class="psec">ŞAPKA</div><div class="pgrid">${AV.HATS.map(x=>tileH(avSVG(Object.assign({},a,{h:x}),54),AV.HAT_N[x],a.h===x,owns(x)?0:AV.PRICE[x],x&&owns(x),`data-k="h" data-v="${x}"`)).join('')}</div>
       <div class="psec">GÖZLÜK</div><div class="pgrid">${AV.GLS.map(x=>tileH(avSVG(Object.assign({},a,{g:x}),54),AV.GL_N[x],a.g===x,owns(x)?0:AV.PRICE[x],x&&owns(x),`data-k="g" data-v="${x}"`)).join('')}</div>`;
     $('pbody').innerHTML=h};
@@ -1272,7 +1272,7 @@ function makeTurn(){
   const book=r=>{const d=diff(ord.o),g=grade(r.acc),pts=Math.round(d*g[2]);let bonus=0;R.score[m]+=pts;R.perf=R.perf||{};if(g[0]===3)R.perf[m]=(R.perf[m]||0)+1;
       if(G.bonus&&ord.from!==m&&g[0]>=2){bonus=Math.ceil(d*.3);R.score[ord.from]+=bonus}
       R.made.push({m,from:ord.from,name:REC[ord.o.base].name,d,e:r.E,acc:r.acc,g,pts,bonus,note:r.note,o:ord.o,made:r.made,rows:r.rows})};
-  {const fn=(G.names[ord.from]||'').trim();ord.o.cc=((BOTG&&ord.from===0)||(fn&&fn===(ME.name||'').trim()))?myCups():null}
+  {const fn=(G.names[m]||'').trim();ord.o.cc=((BOTG&&m===0)||(fn&&fn===(ME.name||'').trim()))?myCups():null}
   if(isBot(m)){book(botMake(ord.o,BOTG.bots[m],own));return makeTurn()}
   (BOTG?(n,w,f)=>f():handoff)(G.names[m],`Hazırlama zamanı · önce ${G.memo} sn siparişi ezberle, sonra ${G.make} sn hazırla`,()=>{hudSet('Hazırlayan: '+G.names[m]);
     startCounter({order:ord.o,own,memo:G.memo,make:G.make,book:G.book,onDone:r=>{book(r);
@@ -1431,7 +1431,7 @@ function renderPhase(S2){const me=myPeer(),pl=S2.p.find(p=>p.k===me),rid=ridOf(S
   if(S2.ph==='deal')return dealAnim(S2.p.map(p=>cleanName(p.n)),null);
   if(S2.ph==='play'){if(ON.sent['m'+rid])return waiting('Servis edildi','Diğerleri hâlâ hazırlıyor.','made');
     const A=S2.as&&S2.as[me],arr=A&&san(A[1]);if(!arr)return waiting('Bekle','Sipariş bulunamadı.','');
-    return startCounter({order:(o=>{const f=S2.p.find(p=>p.k===A[0]);o.cc=f?cupsParse(f.cu):null;return o})(dec(arr)),own:A[0]===me,memo:G.memo,make:G.make,book:G.book,onDone:r=>{if(ON.sent['m'+rid])return;ON.sent['m'+rid]=1;
+    return startCounter({order:(o=>{o.cc=myCups();return o})(dec(arr)),own:A[0]===me,memo:G.memo,make:G.make,book:G.book,onDone:r=>{if(ON.sent['m'+rid])return;ON.sent['m'+rid]=1;
       ROOM.presence({made:[rid,Math.round(r.acc*1000)/10,r.E,r.note.slice(0,40),r.made]}).catch(()=>{});snd('pop');
       if(ON.last===S2.ep+'|play|'+S2.r)waiting('Servis edildi','Diğerleri hâlâ hazırlıyor.','made',compareHTML(dec(arr),madeState(r.made),r))}})}}
 function onlineOrder(S2,pl){stop();cur=fromRec(Math.floor(Math.random()*REC.length));const rid=ridOf(S2);
@@ -1453,7 +1453,7 @@ function onlineResults(S2){stop();const res=Array.isArray(S2.res)?S2.res:[];
   let coins='';if(S2.fin){const mp=S2.p.find(p=>p.k===me);if(mp){const perf=Object.keys(ON.perf).filter(k=>k.startsWith(S2.ep+'|')).reduce((t,k)=>t+ON.perf[k],0),place=S2.p.map(p=>+p.s||0).sort((a,b)=>b-a).indexOf(+mp.s||0);coins=coinCard(coinAward('o'+S2.ep,+mp.s||0,place,S2.p.length,perf))}}
   renderResults(S2.fin?'Oyun bitti: '+(top?top.n:'')+' kazandı':S2.r+'. tur sonuçları',rows.some(r=>r.own)?'Bu tur birileri kendi siparişini hazırladı.':'Bu tur kimse kendi siparişine denk gelmedi.',rows,pl,
     HS?`<button class="jl ${S2.fin?'pk':'yl'} big2" id="hnx"${S2.fin?' style="-webkit-text-stroke:1.5px var(--ol)"':''}>${S2.fin?'TEKRAR OYNA':'SONRAKİ TUR'}</button><button class="linkb" id="lb">Lobiye dön</button>`:'<p class="tip" style="text-align:center">Sıradaki turu masayı kuran kişi başlatacak.</p><button class="linkb" id="lb">Lobiye dön</button>',
-    i=>{const x=res[i],oa=x&&san(x.oa),st=x&&madeState(x.ma);if(!oa)return'';const o=dec(oa);{const f=S2.p.find(p=>p.k===x.f);o.cc=f?cupsParse(f.cu):null}if(!st)return`<p class="sub">${esc(nameOf(S2,x.m))} süre dolmadan servis etmedi.</p>`;const r={acc:(+x.a||0)/100,rows:scoreMade(o,st).rows};return `<p class="chip" style="margin:0">${esc(nameOf(S2,x.m))}, ${esc(nameOf(S2,x.f))} için hazırladı</p>`+compareHTML(o,st,r,nameOf(S2,x.m)+' yaptı')},{fin:S2.fin,round:S2.r,total:S2.R,coins});
+    i=>{const x=res[i],oa=x&&san(x.oa),st=x&&madeState(x.ma);if(!oa)return'';const o=dec(oa);{const f=S2.p.find(p=>p.k===x.m);o.cc=f?cupsParse(f.cu):null}if(!st)return`<p class="sub">${esc(nameOf(S2,x.m))} süre dolmadan servis etmedi.</p>`;const r={acc:(+x.a||0)/100,rows:scoreMade(o,st).rows};return `<p class="chip" style="margin:0">${esc(nameOf(S2,x.m))}, ${esc(nameOf(S2,x.f))} için hazırladı</p>`+compareHTML(o,st,r,nameOf(S2,x.m)+' yaptı')},{fin:S2.fin,round:S2.r,total:S2.R,coins});
   if(HS)$('hnx').onclick=hostNext;const toLobby=()=>{if(HS){HS.ph='lobby';hostEmit();HS=null;clearInterval(htimer)}ON.last='';ON.active=true;lobby()};
   if(HS&&!S2.fin)sure($('lb'),toLobby,'Herkes lobiye döner. Emin misin?');else $('lb').onclick=toLobby}
 
