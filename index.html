@@ -1068,7 +1068,7 @@ function coinCard(c){if(!c)return '';const nx=Object.entries(AV.PRICE).filter(([
   <div class="cnext">${nx?`${esc(nm)} için ${nx[1]-ME.coins} coin kaldı`:'Bakiye: '+ME.coins+' coin'}</div><button class="jl pk" id="gome" style="min-height:52px;font-size:20px;-webkit-text-stroke:1px var(--ol)">KARAKTERİME GİT</button></div>`}
 /* ---------- Karakterim ekranı ---------- */
 function profileScreen(tab){stop();hud.textContent='Karakterim';const D={name:ME.name,a:Object.assign({},ME.a),cups:(ME.cups||['','','','']).slice(),ci:1};tab=tab||'TİP';
-  const cupDemo=(k,w)=>{const C=CUPS[k],st={cup:k,amt:ING.map(()=>0),segs:[{a:C.cap*.45,c:'#6B3E26'},{a:C.cap*.25,c:'#F3E6D0'}],gar:GAR.map(()=>0),ice:0,mixed:true,spill:false,cc:D.cups};return `<svg viewBox="${vb(st)}" width="${w}" height="${w}" aria-hidden="true">${cupMarkup(st,'pcd'+k+w)}</svg>`};
+  const cupDemo=(k,w)=>{const C=CUPS[k],st={cup:k,amt:ING.map(()=>0),segs:[],gar:GAR.map(()=>0),ice:0,mixed:true,spill:false,cc:D.cups};return `<svg viewBox="${vb(st)}" width="${w}" height="${w}" aria-hidden="true">${cupMarkup(st,'pcd'+k+w)}</svg>`};
   app.innerHTML=skyShell('KARAKTERİM',`<div class="pprev"><div class="pav" id="pav"></div><div class="pstand"><input id="pnm" maxlength="14" placeholder="Adın" aria-label="Adın" value="${esc(D.name)}"></div></div>
   <div class="ptabs" id="ptabs">${['TİP','RENK','YÜZ','AKSESUAR','BARDAK'].map(t=>`<button data-pt="${t}" aria-pressed="${t===tab}">${t==='AKSESUAR'?'AKSES.':t}</button>`).join('')}</div><div id="pbody"></div>
   <button class="jl pk" id="psave" style="min-height:60px;font-size:24px;-webkit-text-stroke:1.2px var(--ol);margin-top:auto">KAYDET</button>`);
