@@ -804,10 +804,9 @@ function openStirrer(){if(!CT||CT.done)return;if(total()<.5){snd('clink');return
     const sx=72*Math.cos(va),sy=72*Math.sin(va);$('ksp').setAttribute('transform',`translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${(va*180/Math.PI+90).toFixed(1)})`);$('ksw').setAttribute('transform',`rotate(${(vp*180/Math.PI*.6).toFixed(1)})`);
     if(!dn&&rough<1.2)$('km').textContent=`${Math.min(TURNS,Math.floor(Math.abs(pr)/(2*Math.PI)))} / ${TURNS} tur`};
   const step=d=>{if(dn)return;d=Math.max(-1.2,Math.min(1.2,d));pr+=d;{const x=$('xb');if(x)x.style.display='none'}ang+=d;const q=Math.floor(Math.abs(pr)/(Math.PI/2));if(q!==lastQ){if(q>lastQ){snd('clink');try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}lastQ=q}
-    if(Math.abs(pr)>=T){dn=true;vp=pr;va=ang;finish(true);return}};
-  const anim=()=>{if(!$('ka'))return;let da=ang-va;da=Math.atan2(Math.sin(da),Math.cos(da));va+=da*.4;vp+=(pr-vp)*.4;draw();if(!dn)requestAnimationFrame(anim)};requestAnimationFrame(anim);
+    vp=pr;va=ang;if(Math.abs(pr)>=T){dn=true;finish(true);return}draw()};
   ka.onpointerdown=e=>{fa=null;try{ka.setPointerCapture(e.pointerId)}catch(_){}mv(e)};
-  const mv=e=>{if(!(e.buttons||e.pointerType==='touch'))return;const r=kv.getBoundingClientRect(),sc=Math.min(r.width,r.height)/260,x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<28*sc){fa=null;return}const a=Math.atan2(y,x);if(fa!=null){let d=a-fa;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang=a-d;step(d)}else{ang=a}fa=a};
+  const mv=e=>{if(!(e.buttons||e.pointerType==='touch'))return;const r=kv.getBoundingClientRect(),sc=Math.min(r.width,r.height)/260,x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<28*sc){fa=null;return}const a=Math.atan2(y,x);if(fa!=null){let d=a-fa;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang=a-d;step(d)}else{ang=a;va=a;draw()}fa=a};
   ka.onpointermove=mv;ka.onpointerup=ka.onpointercancel=()=>{fa=null};
   const mot=e=>{if(dn)return;const G=e.accelerationIncludingGravity;if(!G||G.x==null)return;const nw=performance.now(),dt=mt?Math.min(.1,(nw-mt)/1000):.016;mt=nw;
     if(!MOT_OK&&(G.x||G.y||G.z)){MOT_OK=true;const bt=$('kmot');if(bt)bt.style.display='none'}
