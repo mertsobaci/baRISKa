@@ -800,13 +800,13 @@ function openStirrer(){if(!CT||CT.done)return;if(total()<.5){snd('clink');return
    <g id="ksp"><rect x="-6" y="-60" width="12" height="54" rx="6" fill="#C9D3DE" ${MV_S}/><ellipse cx="0" cy="0" rx="11" ry="13" fill="#C9D3DE" ${MV_S}/></g></svg></div>`,
   `<span class="mstat" id="km">0 / ${TURNS} tur</span><p class="mnote">Sert sallarsan taşar, ters yöne çevirirsen tur geri gider.</p><div class="mbtns"><button class="jl pk mbig" id="kok">TAMAM</button></div>`);
   const ka=$('ka'),kv=$('kv');
-  let vp=0,va=0,lowT=0;const draw=()=>{const f=Math.min(1,Math.abs(vp)/T),a=f*2*Math.PI,r=112;$('kr').setAttribute('d',f<=0?'':f>=1?`M0 -${r} A${r} ${r} 0 1 1 -0.01 -${r}`:`M0 -${r} A${r} ${r} 0 ${a>Math.PI?1:0} ${vp>=0?1:0} ${(vp>=0?1:-1)*r*Math.sin(a)} ${-r*Math.cos(a)}`);
-    const sx=72*Math.cos(va),sy=72*Math.sin(va);$('ksp').setAttribute('transform',`translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${(va*180/Math.PI+90).toFixed(1)})`);$('ksw').setAttribute('transform',`rotate(${(vp*180/Math.PI*.6).toFixed(1)})`);
+  const draw=()=>{const f=Math.min(1,Math.abs(pr)/T),a=f*2*Math.PI,r=112;$('kr').setAttribute('d',f<=0?'':f>=1?`M0 -${r} A${r} ${r} 0 1 1 -0.01 -${r}`:`M0 -${r} A${r} ${r} 0 ${a>Math.PI?1:0} ${pr>=0?1:0} ${(pr>=0?1:-1)*r*Math.sin(a)} ${-r*Math.cos(a)}`);
+    const sx=72*Math.cos(ang),sy=72*Math.sin(ang);$('ksp').setAttribute('transform',`translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${(ang*180/Math.PI+90).toFixed(1)})`);$('ksw').setAttribute('transform',`rotate(${(pr*180/Math.PI*.6).toFixed(1)})`);
     if(!dn&&rough<1.2)$('km').textContent=`${Math.min(TURNS,Math.floor(Math.abs(pr)/(2*Math.PI)))} / ${TURNS} tur`};
   const step=d=>{if(dn)return;d=Math.max(-1.2,Math.min(1.2,d));pr+=d;{const x=$('xb');if(x)x.style.display='none'}ang+=d;const q=Math.floor(Math.abs(pr)/(Math.PI/2));if(q!==lastQ){if(q>lastQ){snd('clink');try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}}lastQ=q}
-    vp=pr;va=ang;if(Math.abs(pr)>=T){dn=true;finish(true);return}draw()};
+    if(Math.abs(pr)>=T){dn=true;finish(true);return}draw()};
   ka.onpointerdown=e=>{fa=null;try{ka.setPointerCapture(e.pointerId)}catch(_){}mv(e)};
-  const mv=e=>{if(!(e.buttons||e.pointerType==='touch'))return;const r=kv.getBoundingClientRect(),sc=Math.min(r.width,r.height)/260,x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<28*sc){fa=null;return}const a=Math.atan2(y,x);if(fa!=null){let d=a-fa;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang=a-d;step(d)}else{ang=a;va=a;draw()}fa=a};
+  const mv=e=>{if(!(e.buttons||e.pointerType==='touch'))return;const r=kv.getBoundingClientRect(),sc=Math.min(r.width,r.height)/260,x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;if(Math.hypot(x,y)<45*sc){fa=null;return}const a=Math.atan2(y,x);if(fa!=null){let d=a-fa;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;ang=a-d;step(d)}else{ang=a;draw()}fa=a};
   ka.onpointermove=mv;ka.onpointerup=ka.onpointercancel=()=>{fa=null};
   const mot=e=>{if(dn)return;const G=e.accelerationIncludingGravity;if(!G||G.x==null)return;const nw=performance.now(),dt=mt?Math.min(.1,(nw-mt)/1000):.016;mt=nw;
     if(!MOT_OK&&(G.x||G.y||G.z)){MOT_OK=true;const bt=$('kmot');if(bt)bt.style.display='none'}
@@ -820,7 +820,7 @@ function openStirrer(){if(!CT||CT.done)return;if(total()<.5){snd('clink');return
     const pu=lx*ux+ly*uy+lz*uz,pv=lx*vx+ly*vy+lz*vz,m=Math.hypot(pu,pv),hard=Math.hypot(A.x,A.y,A.z);
     if(hard>15){rough+=dt;if(rough>1.2&&!S.spill){S.spill=true;$('km').textContent='Taşırdın! Daha yavaş';snd('clink');drawCup()}else if(rough>.3&&!S.spill)$('km').textContent='Yavaş! Taşacak';mp=null;return}
     rough=Math.max(0,rough-dt*.5);
-    if(m<1.4){lowT+=dt;if(lowT>.4){mp=null;sk=0;skc=false}return}lowT=0;const a=Math.atan2(pv,pu);if(mp!=null){let d=a-mp;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(Math.abs(d)<1.3){if(sk&&Math.abs(d)>.15&&Math.sign(d)!==Math.sign(sk)){sk=0;skc=false}sk+=d;if(skc)step(d*.7);else if(Math.abs(sk)>=Math.PI*.6){step(sk*.7);skc=true}}else{sk=0;skc=false}}mp=a};
+    if(m<1.4){mp=null;sk=0;skc=false;return}const a=Math.atan2(pv,pu);if(mp!=null){let d=a-mp;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(Math.abs(d)<.9){if(sk&&Math.abs(d)>.03&&Math.sign(d)!==Math.sign(sk)){sk=0;skc=false}sk+=d;if(skc)step(d*.7);else if(Math.abs(sk)>=Math.PI*.6){step(sk*.7);skc=true}}else{sk=0;skc=false}}mp=a};
   const listen=()=>window.addEventListener('devicemotion',mot);
   try{if(window.DeviceMotionEvent){listen();if(typeof DeviceMotionEvent.requestPermission==='function'&&!MOT_OK){const b=$('kmot');b.style.display='';b.onclick=()=>{DeviceMotionEvent.requestPermission().then(r=>{b.style.display='none';if(r==='granted')MOT_OK=true;else $('km').textContent='İzin yok, parmağınla daire çiz'}).catch(()=>{b.style.display='none'})}}}}catch(_){}
   const finish=ok=>{dn=true;clearInterval(tm);window.removeEventListener('devicemotion',mot);if(!CT)return;if(ok){S.stirred=true;mixState(S);snd('pop');$('km').textContent='Karıştı!';draw();later(()=>{if($('ka'))$('ov').innerHTML='';drawCup()},450)}else{$('ov').innerHTML='';drawCup()}};
